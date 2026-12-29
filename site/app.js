@@ -1,5 +1,6 @@
 import {REGIONEN} from './regionen.js';
 import {kreisfarbe, legende, rasterwerte, maleFlaeche} from './farben.js';
+import {waehle, begruende, warum} from './vorschlag.js';
 import {setzeWind, bewerte, schneeStunde, naheStationen, imPolygon, entfernung, urteil, GEWICHTE, TEILE} from './bewertung.js';
 
 const $ = i => document.getElementById(i);
@@ -110,9 +111,20 @@ function zeigeListe() {
     : !a.length ? 'Mit diesen Filtern bleibt keine Region übrig.'
     : !beste ? `${wann}: überall mindestens Lawinenstufe 4.`
     : beste.punkte >= 55 ? `${wann}: am besten sieht es in der Region ${beste.ort.name} aus.` : `${wann}: nirgends richtig gut, am ehesten noch ${beste.ort.name}.`;
+  zeigeVorschlaege(a);
   const stand = geladen ? `Stand ${geladen.toLocaleString('de-DE', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'})} Uhr.` : '';
   $('stand').textContent = stand + (fehler.length ? ` Nicht erreichbar: ${[...new Set(fehler)].join(', ')}.` : '');
   zeigeMarken(a);
+}
+
+function zeigeVorschlaege(a) {
+  const v = waehle(a); if (!v.length) { $('vorschlaege').innerHTML = ''; return; }
+  const wt = tagText(tag, {weekday:'long'}), weit = (Date.parse(tag)-Date.parse(heute()))/864e5;
+  const text = v.map(r => {
+    const h = wetter.get(r.ort.id), bl = Array.from({length:ein.fenster}, (_, i) => { const e = r.bis-i*24; let s = 0; for (let k = Math.max(0,e-24); k < e; k++) s += schneeStunde(h,k); return [s, h.time[e].slice(0,10)]; }).sort((x,y) => y[0]-x[0])[0];
+    return `<button type="button" class="region-v" data-id="${esc(r.ort.id)}">${esc(r.ort.name)} <span>${r.punkte} Punkte, ${z(r.km)} km</span></button><p>${esc(begruende(r, a, ein.fenster, wt, tagText(bl[1], {weekday:'long'})))}</p>`;
+  }).join('');
+  $('vorschlaege').innerHTML = `<p>${esc(warum(v[0], a))}${weit >= 3 ? ' So weit im Voraus ist die Prognose noch unsicher.' : ''}</p>${text}`;
 }
 
 // ---------- Karte ----------
@@ -166,20 +178,20 @@ function zeigeMarken(a) {
     if (f) { const e = m.getElement(); e.style.background = f.bg; e.style.color = f.fg; }
     nadeln.set(r.ort.id, m);
   }
-  if (hervor) hebeHervor(hervor);
+  if (hervor) hebeHervor(hervor, false);
 }
 function zeile(id) { for (const b of $('liste').querySelectorAll('.region')) b.classList.toggle('gewaehlt', b.dataset.id === id); }
 // Region auf der Karte markieren, bei Bedarf hinschwenken
-function hebeHervor(id) {
+function hebeHervor(id, schwenk = true) {
   const alt = nadeln.get(hervor);
   if (alt) { alt.getElement()?.classList.remove('gewaehlt'); alt.setZIndexOffset(0); alt.closeTooltip(); }
   hervor = id; const m = nadeln.get(id); if (!m) return;
   m.getElement()?.classList.add('gewaehlt'); m.setZIndexOffset(100000); m.openTooltip();
-  if (!karte.getBounds().pad(-.05).contains(m.getLatLng())) karte.panTo(m.getLatLng());
+  if (schwenk && !karte.getBounds().pad(-.05).contains(m.getLatLng())) karte.panTo(m.getLatLng());
 }
 if (matchMedia('(hover:hover)').matches) {
-  $('liste').addEventListener('mouseover', e => { const b = e.target.closest('[data-id]'); if (b && b.dataset.id !== hervor) hebeHervor(b.dataset.id); });
-  $('liste').addEventListener('mouseleave', () => { if (!$('detail').open) hebeHervor(null); });
+  for (const l of [$('liste'), $('vorschlaege')]) l.addEventListener('mouseover', e => { const b = e.target.closest('[data-id]'); if (b && b.dataset.id !== hervor) hebeHervor(b.dataset.id); });
+  for (const l of [$('liste'), $('vorschlaege')]) l.addEventListener('mouseleave', () => { if (!$('detail').open) hebeHervor(null); });
   $('liste').addEventListener('focusin', e => { const b = e.target.closest('[data-id]'); if (b) hebeHervor(b.dataset.id); });
 }
 function zeigeFlaechen() {
@@ -233,13 +245,13 @@ function zeigeDetail(id) {
   : '<p>In der Nähe gibt es keine frei verfügbare Station auf passender Höhe. Die Werte stammen nur aus dem Wettermodell.</p>'}
   </div>`;
   if (!$('detail').open) breit() ? $('detail').show() : $('detail').showModal();
-  hebeHervor(id); if (breit()) karte.setView([r.ort.lat, r.ort.lon], Math.max(8, karte.getZoom()));
+  hebeHervor(id, false); if (breit()) karte.setView([r.ort.lat, r.ort.lon], Math.max(8, karte.getZoom()), {animate:false});
   $('detail').scrollTop = 0;
 }
 $('detail').addEventListener('close', () => { if (breit()) hebeHervor(null); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('detail').open) $('detail').close(); });
 $('detail').addEventListener('click', e => {
-  if (e.target.closest('[data-karte]')) { const o = orte().find(o => o.id === hervor); $('detail').close(); $('kartenteil').scrollIntoView(); if (o) karte.setView([o.lat, o.lon], 9); return; }
+  if (e.target.closest('[data-karte]')) { const o = orte().find(o => o.id === hervor); const id = hervor; $('detail').close(); hebeHervor(id, false); $('kartenteil').scrollIntoView(); if (o) karte.setView([o.lat, o.lon], 9); return; }
   if (e.target === $('detail') || e.target.closest('[data-zu]')) $('detail').close(); });
 
 // ---------- Eigene Orte ----------
@@ -264,7 +276,7 @@ $('suche').addEventListener('submit', async e => {
 // ---------- Bedienung ----------
 function alles() { zeigeTage(); rechne(); zeigeListe(); zeigeFarbe(); zeigeFlaechen(); zeigeEigene(); $('start').textContent = ein.start.name; }
 $('tage').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tag = b.dataset.t; alles(); } });
-$('liste').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) zeigeDetail(b.dataset.id); });
+for (const l of [$('liste'), $('vorschlaege')]) l.addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) zeigeDetail(b.dataset.id); });
 $('ansicht').innerHTML = Object.entries(ANSICHTEN).map(([k, a]) => `<option value="${k}">${a[0]}</option>`).join('');
 if (!ANSICHTEN[ein.ansicht]) ein.ansicht = 'punkte';
 for (const k of ['ansicht','hoehe','umkreis','stufe','sortierung','fenster']) { $(k).value = ein[k]; $(k).addEventListener('change', () => { ein[k] = k === 'sortierung' || k === 'ansicht' ? $(k).value : +$(k).value; merken(); alles(); }); }

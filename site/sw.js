@@ -1,5 +1,5 @@
 // Nur die App-Hülle, immer zuerst aus dem Netz. Wetter- und Lawinendaten werden nie zwischengespeichert.
-const N = 'radar-5';
+const N = 'radar-6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {

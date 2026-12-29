@@ -76,7 +76,9 @@ export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], je
 
   // Schneehöhe: Messung vor Modell, aber nur von Stationen, die nicht deutlich tiefer liegen
   const hsMess = median(stationen.filter(s => !s.unten).map(s => s.hs).filter(x => x != null));
-  const hsModell = h.snow_depth[bis] != null ? h.snow_depth[bis]*100 : null;
+  // Manche Modellzellen (z. B. Gletscher, Talboden) melden trotz Schneefall 0 cm: dann gilt der Wert als unbekannt
+  const hsRoh = h.snow_depth[bis] != null ? h.snow_depth[bis]*100 : null;
+  const hsModell = hsRoh != null && hsRoh < summen[4]*.3 ? null : hsRoh;
   const hs = hsMess ?? hsModell;
 
   // Modell gegen Messung: letzte 72 Stunden bis jetzt

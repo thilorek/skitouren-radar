@@ -4,11 +4,12 @@ for(let i=0;i<45;i++){const x=(await gh('actions/workflows/veroeffentlichen.yml/
 console.log('Pages',JSON.stringify(await gh('pages')).slice(0,400));
  spawn('python3',['-m','http.server','8080','-d','site'],{stdio:'ignore'}).unref();
 await new Promise(r=>setTimeout(r,1500)); const b=await chromium.launch();
-for (const n of ['skitouren-radar']) try { const l=await fetch(`https://thilorek.github.io/${n}/`), t=await l.text(); console.log('Live',n,l.status,'neu:',t.includes('id="ansicht"')); const d=await fetch(`https://thilorek.github.io/${n}/daten/schweiz.json`); console.log('Live-Daten',d.status,d.ok&&(await d.json()).stationen.length);} catch(e){console.log('live',e)}
+for (const n of ['skitouren-radar']) try { const l=await fetch(`https://thilorek.github.io/${n}/`), t=await l.text(); console.log('Live',n,l.status,'neu:',t.includes('id="vorschlaege"')); const d=await fetch(`https://thilorek.github.io/${n}/daten/schweiz.json`); console.log('Live-Daten',d.status,d.ok&&(await d.json()).stationen.length);} catch(e){console.log('live',e)}
 for (const [n,o] of [['handy',{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}],['rechner',{viewport:{width:1360,height:850},colorScheme:'light'}],['dunkel',{viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:'dark'}]]) {
   const c=await b.newContext(o), p=await c.newPage(); p.on('pageerror',e=>console.log(n,'FEHLER',e.message)); p.on('console',m=>m.type()==='error'&&console.log(n,m.text()));
   await p.goto('http://localhost:8080/'); await p.waitForSelector('.region',{timeout:60000}); await p.waitForTimeout(5000);
   if(n==='rechner')console.log('ohne Stufe:',await p.$$eval('.l0',a=>a.length));console.log(n, await p.textContent('#lage'), '|', await p.textContent('#stand'), '| breit:', await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
+  if(n==='rechner') { console.log(await p.innerText('#vorschlaege')); await p.hover('#vorschlaege .region-v'); }
   await p.screenshot({path:`out/${n}.png`});
   if(n==='handy'){ await p.selectOption('#ansicht','windTag'); await p.waitForTimeout(500); await p.screenshot({path:'out/handy-wind.png'}); await p.locator('[data-id=ortler]').click(); await p.click('[data-karte]'); await p.waitForTimeout(1500); await p.screenshot({path:'out/handy-gezeigt.png'}); await p.selectOption('#ansicht','punkte'); }
   if(n==='rechner'){ await p.selectOption('#umkreis','0'); console.log(await p.$$eval('.region',a=>a.map(x=>x.innerText.replace(/\n/g,' | ')).join('\n')));
