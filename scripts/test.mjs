@@ -18,4 +18,10 @@ assert(imPolygon(.5,.5,{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,
 const st=[{d72:1,hs:100},{d72:0,hs:120}]; const x=bewerte(lauf(d=>d>=5&&d<=6?{snowfall:.8,precipitation:1.2}:{}),'2027-01-08',4,undefined,st,'2027-01-07T12:00');
 assert.equal(x.daempfung,.7); assert.equal(x.hs,110);
 for (let n=1;n<=5;n++) { const y=bewerte(lauf(d=>d>=3&&d<8?{snowfall:.5,precipitation:.7}:{}),'2027-01-08',n); assert(Math.abs(y.schnee-(n*12-4))<.6, n+' '+y.schnee); assert.equal(y.schnee,y.summen[n-1]); }
+// Sturm und Wärme vor dem Neuschnee sind egal, während und danach nicht
+const vorher = g(d=> d===7 ? {snowfall:1,precipitation:1.5} : d<=6 ? {wind_gusts_10m:90,temperature_2m:5} : {});
+const waehrend = g(d=> d===7 ? {snowfall:1,precipitation:1.5,wind_gusts_10m:90} : {});
+assert.equal(vorher.teile.windVor,100); assert.equal(vorher.teile.kaelte,100); assert(waehrend.teile.windVor<5);
+// Kleine Schneeschicht nach großem, verblasenem Schneefall: der alte Sturm zählt weiter
+assert(g(d=> d===5 ? {snowfall:1,precipitation:1.5,wind_gusts_10m:90} : d===7 ? {snowfall:.1,precipitation:.15} : {}).teile.windVor<100);
 console.log('Tests ok');

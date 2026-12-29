@@ -123,8 +123,8 @@ const ANSICHTEN = {
   punkte:['Gesamtpunkte', () => 'Punkte von 0 bis 100', r => z(r.punkte), r => r.punkte],
   schnee:['Neuschnee', () => `cm ${inTagen(ein.fenster)} vor der Tour`, r => z(r.schnee), r => r.teile.neuschnee],
   windTag:['Wind am Tourentag', () => 'stärkste Böe in km/h, 8 bis 16 Uhr', r => z(r.boeTag), r => r.teile.windTag],
-  windVor:['Wind davor', () => `starke Böen in km/h, letzte ${Math.max(3, ein.fenster)} Tage`, r => z(r.boeVor), r => r.teile.windVor],
-  waerme:['Wärmster Wert davor', () => `°C, letzte ${Math.max(3, ein.fenster)} Tage. Farbe zählt auch Dauer und Regen`, r => z(r.tmax) + '°', r => r.teile.kaelte],
+  windVor:['Wind davor', () => 'starke Böen in km/h, seit der Neuschnee fiel', r => z(r.boeVor), r => r.teile.windVor],
+  waerme:['Wärmster Wert davor', () => '°C, seit der Neuschnee fiel. Farbe zählt auch Dauer und Regen', r => z(r.tmax) + '°', r => r.teile.kaelte],
   temp:['Temperatur am Tourentag', () => 'Mittel in °C, 8 bis 16 Uhr', r => z(r.tTag) + '°', null],
   sonne:['Sonne', () => 'Stunden, 8 bis 16 Uhr', r => z(r.sonne), r => Math.min(100, r.sonne/6*100)],
   sicht:['Sicht', () => 'km, mittlerer Wert am Tourentag', r => r.sichtKm == null ? '–' : r.sichtKm >= 20 ? '20+' : z(r.sichtKm), r => r.sichtKm == null ? 0 : kurve([[1,0],[5,40],[10,75],[20,100]], r.sichtKm)],
@@ -164,6 +164,7 @@ function zeigeDetail(id) {
     windVor:`Böen um ${z(r.boeVor)} km/h`, windTag:`Böen bis ${z(r.boeTag)} km/h`,
     wetter:`${z(r.sonne,1)} h Sonne, Sicht ${r.sichtKm == null ? 'unbekannt' : r.sichtKm >= 20 ? 'über 20 km' : z(r.sichtKm, r.sichtKm < 5 ? 1 : 0) + ' km'}`};
   const tage = Array.from({length:5}, (_, i) => { const a = r.bis-(5-i)*24; let s = 0; for (let k = Math.max(0,a); k < a+24; k++) s += schneeStunde(h,k); return {s, drin:i >= 5-ein.fenster, t:h.time[a+16]?.slice(0,10)}; });
+  const abZeit = h.time[r.ab], seit = `${tagText(abZeit.slice(0,10),{weekday:'long'})}, ${+abZeit.slice(11,13)} Uhr`;
   const max = Math.max(10, ...tage.map(t => t.s));
   const std = [8,10,12,14,16].map(s => r.start+s);
   const lt = !l.stufe ? '<b>Keine Lawinenstufe verfügbar.</b> ' : `<b>Lawinenstufe ${l.stufe}</b>${l.oben && l.unten && l.oben !== l.unten ? ` (oben ${l.oben}, unten ${l.unten})` : ''}${l.genau ? '' : `, Stand ${tagText(l.am,{day:'numeric',month:'numeric'})}. Für den Tourentag gibt es noch keinen Bericht`}. `;
@@ -172,6 +173,7 @@ function zeigeDetail(id) {
   <div class="warnung">${raute(l)}<p>${lt}<a href="${bericht(r.ort)}" target="_blank" rel="noopener">Lagebericht öffnen</a>${l.stufe >= 3 && r.schnee >= 15 ? '<br><span class="hinweis">Viel Neuschnee bei erhöhter Lawinengefahr.</span>' : ''}</p></div>
   <h3>Warum ${r.punkte} Punkte?</h3>
   <div class="balken">${Object.keys(TEILE).map(k => `<div><span>${TEILE[k]}<em>${w[k]}</em></span><i style="--w:${Math.round(r.teile[k])}%"></i></div>`).join('')}</div>
+  <p class="klein">Kälte und Wind davor zählen ab ${seit}. ${r.seitSchnee ? 'Seitdem fiel der Neuschnee, der jetzt oben liegt.' : 'Es gab kaum Neuschnee, deshalb zählt der ganze gewählte Zeitraum.'}</p>
   ${r.wenigSchnee ? `<p class="hinweis">Nur etwa ${z(r.hs)} cm Schnee insgesamt (${r.hsGemessen ? 'gemessen' : 'Modell'}). Das senkt die Punktzahl.</p>` : ''}
   <h3>Neuschnee vor der Tour</h3>
   <div class="tage-s">${tage.map(t => `<div${t.drin ? '' : ' class="weg"'}>${z(t.s)} cm<i style="height:${Math.round(t.s/max*70)}px"></i>${t.t ? tagText(t.t,{weekday:'short'}) : ''}</div>`).join('')}</div>

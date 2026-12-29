@@ -4,7 +4,7 @@ for(let i=0;i<20;i++){const x=(await gh('actions/workflows/veroeffentlichen.yml/
 console.log('Pages',JSON.stringify(await gh('pages')).slice(0,400));
  spawn('python3',['-m','http.server','8080','-d','site'],{stdio:'ignore'}).unref();
 await new Promise(r=>setTimeout(r,1500)); const b=await chromium.launch();
-for (const n of ['Skitouren-Radar','skitouren-radar']) try { const l=await fetch(`https://thilorek.github.io/${n}/`), t=await l.text(); console.log('Live',n,l.status,'neu:',t.includes('id="ansicht"')); const d=await fetch(`https://thilorek.github.io/${n}/daten/schweiz.json`); console.log('Live-Daten',d.status,d.ok&&(await d.json()).stationen.length);} catch(e){console.log('live',e)}
+for (const n of ['skitouren-radar']) try { const l=await fetch(`https://thilorek.github.io/${n}/`), t=await l.text(); console.log('Live',n,l.status,'neu:',t.includes('id="ansicht"')); const d=await fetch(`https://thilorek.github.io/${n}/daten/schweiz.json`); console.log('Live-Daten',d.status,d.ok&&(await d.json()).stationen.length);} catch(e){console.log('live',e)}
 for (const [n,o] of [['handy',{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}],['rechner',{viewport:{width:1360,height:850},colorScheme:'light'}],['dunkel',{viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:'dark'}]]) {
   const c=await b.newContext(o), p=await c.newPage(); p.on('pageerror',e=>console.log(n,'FEHLER',e.message)); p.on('console',m=>m.type()==='error'&&console.log(n,m.text()));
   await p.goto('http://localhost:8080/'); await p.waitForSelector('.region',{timeout:60000}); await p.waitForTimeout(5000);
