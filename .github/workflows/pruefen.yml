@@ -4,6 +4,9 @@ on:
     branches: [pruefen]
 permissions:
   contents: write
+  actions: read
+  checks: read
+  pages: read
 jobs:
   pruefen:
     runs-on: ubuntu-latest
@@ -11,7 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 scripts/daten.py 2>&1 | tee log.txt
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
-      - run: node scripts/pruefen.mjs 2>&1 | tee -a log.txt; mkdir -p out; cp log.txt out/
+      - env: {GH: '${{ github.token }}'}
+        run: node scripts/pruefen.mjs 2>&1 | tee -a log.txt; mkdir -p out; cp log.txt out/
       - run: |
           cd out && git init -q -b pruefergebnis && git add .
           git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm Ergebnis

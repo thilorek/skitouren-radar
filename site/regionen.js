@@ -22,7 +22,7 @@ export const REGIONEN = [
   ['glockner','Großglockner und Kals','AT',47.02,12.63,2500],
   ['rauris','Rauris und Gastein','AT',47.09,13.00,2100],
   ['villgraten','Villgratner Berge','AT',46.84,12.36,2300],
-  ['karnisch','Karnischer Hauptkamm','AT',46.63,12.80,2000],
+  ['karnisch','Karnischer Hauptkamm','AT',46.69,12.62,2100],
   ['tennengebirge','Tennengebirge','AT',47.50,13.28,1800],
   ['dachstein','Dachstein','AT',47.46,13.62,2000],
   ['obertauern','Radstädter Tauern','AT',47.25,13.55,2000],

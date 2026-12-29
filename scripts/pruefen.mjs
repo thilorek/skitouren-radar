@@ -1,11 +1,14 @@
 import {chromium} from 'playwright'; import {spawn} from 'child_process'; import fs from 'fs';
-fs.mkdirSync('out',{recursive:true}); spawn('python3',['-m','http.server','8080','-d','site'],{stdio:'ignore'}).unref();
+fs.mkdirSync('out',{recursive:true}); const gh=async u=>(await fetch('https://api.github.com/repos/thilorek/Skitouren-Radar/'+u,{headers:{authorization:'Bearer '+process.env.GH}})).json();
+for(let i=0;i<20;i++){const x=(await gh('actions/workflows/veroeffentlichen.yml/runs?per_page=2')).workflow_runs; if(x?.[0]?.status!=='completed'){await new Promise(r=>setTimeout(r,12000));continue} console.log(x.map(y=>y.status+' '+y.conclusion+' '+y.head_sha.slice(0,7))); const j=(await gh('actions/runs/'+x[0].id+'/jobs')).jobs; for(const k of j){console.log(k.steps.map(s=>s.name+': '+s.conclusion).join(' | ')); console.log(JSON.stringify(await gh('check-runs/'+k.id+'/annotations')).slice(0,1500));} break;}
+console.log('Pages',JSON.stringify(await gh('pages')).slice(0,400));
+ spawn('python3',['-m','http.server','8080','-d','site'],{stdio:'ignore'}).unref();
 await new Promise(r=>setTimeout(r,1500)); const b=await chromium.launch();
 try { const l=await fetch('https://thilorek.github.io/Skitouren-Radar/'); console.log('Live-Seite',l.status, (await l.text()).slice(0,0)); const s=await fetch('https://thilorek.github.io/Skitouren-Radar/daten/schweiz.json'); console.log('Live-Daten',s.status, (await s.text()).length);} catch(e){console.log('live',e)}
 for (const [n,o] of [['handy',{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}],['rechner',{viewport:{width:1360,height:850},colorScheme:'light'}],['dunkel',{viewport:{width:390,height:844},deviceScaleFactor:2,colorScheme:'dark'}]]) {
   const c=await b.newContext(o), p=await c.newPage(); p.on('pageerror',e=>console.log(n,'FEHLER',e.message)); p.on('console',m=>m.type()==='error'&&console.log(n,m.text()));
   await p.goto('http://localhost:8080/'); await p.waitForSelector('.region',{timeout:60000}); await p.waitForTimeout(5000);
-  console.log(n, await p.textContent('#lage'), '|', await p.textContent('#stand'), '| breit:', await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
+  if(n==='rechner')console.log('ohne Stufe:',await p.$$eval('.l0',a=>a.length));console.log(n, await p.textContent('#lage'), '|', await p.textContent('#stand'), '| breit:', await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
   await p.screenshot({path:`out/${n}.png`});
   if(n==='handy') await p.screenshot({path:'out/handy-lang.png',fullPage:true});
   if(n==='rechner'){ await p.selectOption('#umkreis','0'); console.log(await p.$$eval('.region',a=>a.map(x=>x.innerText.replace(/\n/g,' | ')).join('\n')));

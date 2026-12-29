@@ -55,8 +55,8 @@ export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], je
   const tTag = mittel(am.map(i => h.temperature_2m[i]));
   const nullgrad = Math.max(...am.map(i => h.freezing_level_height[i] ?? 0));
 
-  // Schneehöhe: Messung vor Modell
-  const hsMess = median(stationen.map(s => s.hs).filter(x => x != null));
+  // Schneehöhe: Messung vor Modell, aber nur von Stationen, die nicht deutlich tiefer liegen
+  const hsMess = median(stationen.filter(s => !s.unten).map(s => s.hs).filter(x => x != null));
   const hsModell = h.snow_depth[bis] != null ? h.snow_depth[bis]*100 : null;
   const hs = hsMess ?? hsModell;
 
@@ -95,7 +95,7 @@ export function entfernung(a, b) {
 }
 export function naheStationen(ort, alle) {
   return alle.filter(s => Math.abs(s.h - ort.hoehe) <= 500)
-    .map(s => ({...s, km: entfernung(ort, s)})).filter(s => s.km <= 15).sort((a,b) => a.km-b.km).slice(0,4);
+    .map(s => ({...s, km: entfernung(ort, s), unten: s.h < ort.hoehe-250})).filter(s => s.km <= 15).sort((a,b) => a.km-b.km).slice(0,4);
 }
 export function imPolygon(lon, lat, geometrie) {
   const polys = geometrie.type === 'Polygon' ? [geometrie.coordinates] : geometrie.coordinates;

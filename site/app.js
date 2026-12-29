@@ -58,12 +58,13 @@ async function ladeLawinen() {
 async function ladeGrenzen() { if (!grenzen) try { grenzen = await json('daten/lawinenregionen.json'); } catch { fehler.push('Lawinenregionen'); } }
 
 function lawine(ort) {
-  if (ort.eaws === undefined || ort.von !== grenzen) { ort.von = grenzen; ort.eaws = grenzen?.features.find(f => imPolygon(ort.lon, ort.lat, f.geometry))?.properties.id ?? null; }
-  const id = ort.eaws; if (!id) return {stufe:0};
+  if (ort.eaws === undefined || ort.von !== grenzen) { ort.von = grenzen; ort.eaws = [...new Set((grenzen?.features ?? []).filter(f => imPolygon(ort.lon, ort.lat, f.geometry)).map(f => f.properties.id))].sort((a,b) => a.includes('Meteo')-b.includes('Meteo')); }
+  const ids = ort.eaws; if (!ids.length) return {stufe:0};
   // Genau passender Tag, sonst der jüngste vorhandene Bericht, klar gekennzeichnet
-  const tage = Object.keys(stufen).filter(t => t <= tag && stufen[t][id] > 0).sort(), t = tage.pop();
-  if (!t) return {stufe:0, id};
-  const m = stufen[t]; return {stufe:m[id], oben:m[id+':high'], unten:m[id+':low'], am:t, genau:t === tag, id};
+  const tage = Object.keys(stufen).filter(t => t <= tag && ids.some(i => stufen[t][i] > 0)).sort(), t = tage.pop();
+  if (!t) return {stufe:0, id:ids[0]};
+  // Die Grenzdatei enthält auch alte Zuschnitte: nur bewertete zählen, regionaler Dienst vor MeteoMont, bei mehreren die höhere Stufe
+  const m = stufen[t], da = ids.filter(i => m[i] > 0), id = da.filter(i => i.includes('Meteo') === da[0].includes('Meteo')).sort((a,b) => m[b]-m[a])[0]; return {stufe:m[id], oben:m[id+':high'], unten:m[id+':low'], am:t, genau:t === tag, id};
 }
 function bericht(ort) {
   const i = lawine(ort).id ?? '';
@@ -127,7 +128,8 @@ function zeigeFlaechen() {
   if (!grenzen || !karte.hasLayer(flaechen)) return;
   const F = ['#fff','#ccff66','#ffff00','#ff9900','#ff0000','#000'];
   const t = Object.keys(stufen).filter(t => t <= tag).sort().pop(), m = stufen[t] ?? {};
-  L.geoJSON(grenzen, {interactive:false, style:f => ({color:'#13242e', weight:.6, fillColor:F[m[f.properties.id] || 0], fillOpacity:m[f.properties.id] ? .42 : 0})}).addTo(flaechen);
+  const da = new Set();
+  L.geoJSON(grenzen, {interactive:false, filter:f => { const i = f.properties.id; if (!(m[i] > 0) || da.has(i) || i.includes('Meteo')) return false; da.add(i); return true; }, style:f => ({color:'#13242e', weight:.7, fillColor:F[m[f.properties.id]], fillOpacity:.5})}).addTo(flaechen);
 }
 karte.on('overlayadd', zeigeFlaechen);
 karte.on('contextmenu', async e => {
@@ -156,6 +158,7 @@ function zeigeDetail(id) {
   ${r.wenigSchnee ? `<p class="hinweis">Nur etwa ${z(r.hs)} cm Schnee insgesamt (${r.hsGemessen ? 'gemessen' : 'Modell'}). Das senkt die Punktzahl.</p>` : ''}
   <h3>Neuschnee vor der Tour</h3>
   <div class="tage-s">${tage.map(t => `<div>${z(t.s)} cm<i style="height:${Math.round(t.s/max*70)}px"></i>${t.t ? tagText(t.t,{weekday:'short'}) : ''}</div>`).join('')}</div>
+  <p class="klein">Jeweils 24 Stunden bis 8 Uhr früh.</p>
   <h3>${tagText(tag,{weekday:'long',day:'numeric',month:'long'})}</h3>
   <div class="scroll"><table><thead><tr><th>Uhr</th><th>°C</th><th>Böen km/h</th><th>Wolken %</th><th>Sicht km</th><th>0-Grad-Grenze</th></tr></thead><tbody>${std.map(i => `<tr><td>${+h.time[i].slice(11,13)}</td><td>${z(h.temperature_2m[i])}</td><td>${z(h.wind_gusts_10m[i])}</td><td>${z(h.cloud_cover[i])}</td><td>${h.visibility[i] == null ? '–' : z(h.visibility[i]/1000, h.visibility[i] < 5000 ? 1 : 0)}</td><td>${z(h.freezing_level_height[i])} m</td></tr>`).join('')}</tbody></table></div>
   <h3>Gemessen an Stationen</h3>
