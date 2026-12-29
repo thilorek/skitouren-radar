@@ -1,0 +1,17 @@
+name: Datenquellen testen
+on:
+  push:
+    paths: ['scripts/probe*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe.py; cat out/index.txt
+      - run: |
+          cd out && git init -q -b probe && git add . 
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" probe
