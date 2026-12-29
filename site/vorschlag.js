@@ -1,7 +1,7 @@
 // Vorschlagstexte aus den berechneten Werten. Nur Aussagen, die sich aus den Zahlen ergeben.
 import {TEILE, median, entfernung} from './bewertung.js';
 const z = (x, n = 0) => (Math.round(x*10**n)/10**n || 0).toLocaleString('de-DE', {maximumFractionDigits:n});
-const VORTEIL = {neuschnee:'der Neuschnee', kaelte:'dass der Schnee kalt geblieben ist', windVor:'der schwächere Wind seit dem Neuschnee', windTag:'der schwache Wind am Tourentag', wetter:'Sonne und Sicht am Tourentag'};
+const VORTEIL = {neuschnee:'der Neuschnee', kaelte:'die Kälte seit dem Neuschnee', windVor:'der schwächere Wind seit dem Neuschnee', windTag:'der schwache Wind am Tourentag', wetter:'Sonne und Sicht am Tourentag'};
 
 // Bis zu drei Regionen, die nicht direkt nebeneinander liegen
 export function waehle(alle) {
@@ -16,7 +16,7 @@ export function begruende(r, alle, fenster, wochentag, schneetag) {
   else s.push(`Neuschnee gibt es kaum (${z(r.schnee)} cm), du fährst also überwiegend auf altem Schnee.`);
   const seit = r.seitSchnee ? 'Seitdem' : 'In dieser Zeit';
   if (r.regen >= 1) s.push(`${seit} regnet es auf ${hoehe} auch (${z(r.regen)} mm), das verschlechtert den Schnee deutlich.`);
-  else if (r.tmax <= 0) s.push(`${seit} bleibt es auf ${hoehe} durchgehend bei höchstens ${z(r.tmax)} °C, ${r.seitSchnee ? 'schattige Hänge dürften pulvrig geblieben sein' : 'der Altschnee dürfte trocken geblieben sein'}.`);
+  else if (r.tmax < .5) s.push(`${seit} bleibt es auf ${hoehe} durchgehend bei höchstens ${z(r.tmax)} °C, ${r.seitSchnee ? 'schattige Hänge dürften pulvrig geblieben sein' : 'der Altschnee dürfte trocken geblieben sein'}.`);
   else if (r.tmax <= 3) s.push(`${seit} wird es auf ${hoehe} mit bis zu ${z(r.tmax)} °C zeitweise mild. Schattige, höhere Hänge sind die bessere Wahl.`);
   else s.push(`${seit} wird es auf ${hoehe} bis zu ${z(r.tmax)} °C warm, rechne mit feuchtem Schnee oder Harsch.`);
   if (r.boeVor < 40) s.push(`Der Wind bleibt mit Böen um ${z(r.boeVor)} km/h schwach, der Schnee dürfte wenig verblasen sein.`);
