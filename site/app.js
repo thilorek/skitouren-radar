@@ -1,6 +1,6 @@
 import {REGIONEN} from './regionen.js';
 import {kreisfarbe, legende, rasterwerte, maleFlaeche} from './farben.js';
-import {bewerte, schneeStunde, naheStationen, imPolygon, entfernung, urteil, GEWICHTE, TEILE} from './bewertung.js';
+import {setzeWind, bewerte, schneeStunde, naheStationen, imPolygon, entfernung, urteil, GEWICHTE, TEILE} from './bewertung.js';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -30,11 +30,11 @@ async function json(u, ms = 25000) {
 }
 
 async function ladeWetter(liste) {
-  const v = 'temperature_2m,snowfall,precipitation,snow_depth,freezing_level_height,visibility,cloud_cover,wind_speed_10m,wind_gusts_10m,sunshine_duration,temperature_900hPa,temperature_800hPa,temperature_700hPa';
+  const v = 'temperature_2m,snowfall,precipitation,snow_depth,freezing_level_height,visibility,cloud_cover,wind_speed_900hPa,wind_speed_800hPa,wind_speed_700hPa,wind_gusts_10m,sunshine_duration,temperature_900hPa,temperature_800hPa,temperature_700hPa';
   for (let i = 0; i < liste.length; i += 30) {
     const t = liste.slice(i, i+30), f = k => t.map(o => o[k]).join(',');
     const d = await json(`https://api.open-meteo.com/v1/forecast?latitude=${f('lat')}&longitude=${f('lon')}&elevation=${f('hoehe')}&hourly=${v}&past_days=6&forecast_days=7&timezone=Europe%2FBerlin`);
-    [].concat(d).forEach((x, n) => wetter.set(t[n].id, x.hourly));
+    [].concat(d).forEach((x, n) => { setzeWind(x.hourly, t[n].hoehe); wetter.set(t[n].id, x.hourly); });
   }
 }
 async function ladeStationen() {
@@ -132,10 +132,10 @@ const inM = () => `in ${z(+ein.hoehe)} m`;
 const ANSICHTEN = {
   punkte:['Gesamtpunkte', null, () => '<p>Punkte von 0 bis 100. Je dunkler, desto besser.</p>', r => r.punkte],
   schnee:['Neuschnee', 'schnee', () => `cm ${inTagen(ein.fenster)} vor der Tour`, r => r.schnee],
-  windTag:['Wind am Tourentag', 'wind', () => 'km/h, 8 bis 16 Uhr. Groß: Mittel, klein: stärkste Böe', r => r.windTag, r => r.boeTag],
-  windVor:['Wind davor', 'wind', () => 'km/h, seit der Neuschnee fiel. Groß: Mittel, klein: Böen', r => r.windVor, r => r.boeVor],
+  windTag:['Wind am Tag', 'wind', () => 'km/h, 8 bis 16 Uhr. Kreis: Mittel und stärkste Böe auf Höhe der Region. Fläche: Mittel auf 2.000 m', r => r.windTag, r => r.boeTag],
+  windVor:['Wind davor', 'wind', () => 'km/h, seit der Neuschnee fiel. Kreis: Mittel und Böen auf Höhe der Region. Fläche: Mittel auf 2.000 m', r => r.windVor, r => r.boeVor],
   waerme:['Wärmster Wert davor', 'temp', () => `°C ${inM()}, seit der Neuschnee fiel`, r => tHoehe(r, ein.hoehe, true)],
-  temp:['Temperatur am Tourentag', 'temp', () => `°C ${inM()}, Mittel 8 bis 16 Uhr`, r => tHoehe(r, ein.hoehe)],
+  temp:['Temperatur am Tag', 'temp', () => `°C ${inM()}, Mittel 8 bis 16 Uhr`, r => tHoehe(r, ein.hoehe)],
   sonne:['Sonne', 'sonne', () => 'Stunden, 8 bis 16 Uhr', r => r.sonne],
   sicht:['Sicht', 'sicht', () => 'km, mittlerer Wert am Tourentag', r => r.sichtKm],
   hs:['Schneehöhe', 'hs', () => 'cm gesamt. Kreise: gemessen oder Modell', r => r.hs],
@@ -152,7 +152,7 @@ function zeigeFarbe() {
   $('hoehe-feld').hidden = !['waerme','temp'].includes(ein.ansicht);
   const w = skala && raster ? rasterwerte(raster, ein.ansicht, tag, ein.fenster, ein.hoehe) : null;
   $('legende').innerHTML = skala ? legende(skala, text() + (raster && !w ? '. Für diesen Tag fehlt die Farbfläche noch.' : '')) : text();
-  if (w) farbbild = L.imageOverlay(maleFlaeche(raster, w, skala), [[raster.lat[0], raster.lon[0]], [raster.lat[1], raster.lon[1]]], {pane:'farbe', opacity:.68, interactive:false}).addTo(karte);
+  if (w && !karte.hasLayer(flaechen)) farbbild = L.imageOverlay(maleFlaeche(raster, w, skala), [[raster.lat[0], raster.lon[0]], [raster.lat[1], raster.lon[1]]], {pane:'farbe', opacity:.68, interactive:false}).addTo(karte);
 }
 function zeigeMarken(a) {
   marken.clearLayers(); nadeln.clear();
@@ -190,7 +190,8 @@ function zeigeFlaechen() {
   const da = new Set();
   L.geoJSON(grenzen, {interactive:false, filter:f => { const i = f.properties.id; if (!(m[i] > 0) || da.has(i) || i.includes('Meteo')) return false; da.add(i); return true; }, style:f => ({color:'#13242e', weight:.7, fillColor:F[m[f.properties.id]], fillOpacity:.5})}).addTo(flaechen);
 }
-karte.on('overlayadd', zeigeFlaechen);
+// Lawinenstufen und Wetterfarben übereinander wären nicht lesbar: immer nur eine Fläche
+karte.on('overlayadd overlayremove', () => { zeigeFlaechen(); zeigeFarbe(); });
 karte.on('contextmenu', async e => {
   const {lat, lng} = e.latlng.wrap();
   try { const d = await json(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}`); neuerOrt(`Punkt ${z(lat,2)} / ${z(lng,2)}`, lat, lng, d.elevation[0]); }
@@ -223,7 +224,7 @@ function zeigeDetail(id) {
   <p class="klein">Jeweils 24 Stunden bis 8 Uhr früh. Blau zählt mit.</p>
   <div class="scroll"><table><thead><tr><th>Summe</th>${r.summen.map((_, i) => `<th>${i+1} ${i ? 'Tage' : 'Tag'}</th>`).join('')}</tr></thead><tbody><tr><td>cm</td>${r.summen.map((s, i) => `<td>${i+1 === ein.fenster ? `<b>${z(s)}</b>` : z(s)}</td>`).join('')}</tr></tbody></table></div>
   <h3>${tagText(tag,{weekday:'long',day:'numeric',month:'long'})}</h3>
-  <div class="scroll"><table><thead><tr><th>Uhr</th><th>°C</th><th>Wind km/h</th><th>Böen km/h</th><th>Wolken %</th><th>Sicht km</th><th>0-Grad-Grenze</th></tr></thead><tbody>${std.map(i => `<tr><td>${+h.time[i].slice(11,13)}</td><td>${z(h.temperature_2m[i])}</td><td>${z(h.wind_speed_10m[i])}</td><td>${z(h.wind_gusts_10m[i])}</td><td>${z(h.cloud_cover[i])}</td><td>${h.visibility[i] == null ? '–' : z(h.visibility[i]/1000, h.visibility[i] < 5000 ? 1 : 0)}</td><td>${z(h.freezing_level_height[i])} m</td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Uhr</th><th>°C</th><th>Wind km/h</th><th>Böen km/h</th><th>Wolken %</th><th>Sicht km</th><th>0-Grad-Grenze</th></tr></thead><tbody>${std.map(i => `<tr><td>${+h.time[i].slice(11,13)}</td><td>${z(h.temperature_2m[i])}</td><td>${z(h.wind[i])}</td><td>${z(h.boe[i])}</td><td>${z(h.cloud_cover[i])}</td><td>${h.visibility[i] == null ? '–' : z(h.visibility[i]/1000, h.visibility[i] < 5000 ? 1 : 0)}</td><td>${z(h.freezing_level_height[i])} m</td></tr>`).join('')}</tbody></table></div>
   <h3>Temperatur nach Höhe</h3>
   <div class="scroll"><table><thead><tr><th>Höhe</th>${[1000,2000,3000].map(m => `<th>${z(m)} m</th>`).join('')}</tr></thead><tbody><tr><td>Wärmster Wert, seit der Neuschnee fiel</td>${[1000,2000,3000].map(m => `<td>${grad(tHoehe(r,m,true))}</td>`).join('')}</tr><tr><td>Mittel am Tourentag</td>${[1000,2000,3000].map(m => `<td>${grad(tHoehe(r,m))}</td>`).join('')}</tr></tbody></table></div>
   <h3>Gemessen an Stationen</h3>

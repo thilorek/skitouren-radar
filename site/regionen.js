@@ -19,7 +19,7 @@ export const REGIONEN = [
   ['tux','Tuxer Alpen','AT',47.17,11.63,2200],
   ['zillertal','Zillertaler Alpen','AT',47.07,11.83,2300],
   ['kitzbuehel','Kitzbüheler Alpen','AT',47.38,12.07,1850],
-  ['glockner','Großglockner und Kals','AT',47.02,12.63,2500],
+  ['glockner','Großglockner und Kals','AT',47.05,12.71,2500],
   ['rauris','Rauris und Gastein','AT',47.09,13.00,2100],
   ['villgraten','Villgratner Berge','AT',46.84,12.36,2300],
   ['karnisch','Karnischer Hauptkamm','AT',46.69,12.62,2100],

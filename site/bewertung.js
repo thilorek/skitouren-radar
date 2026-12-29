@@ -5,13 +5,15 @@ export const KURVEN = {
   regen:     [[0,0],[1,20],[5,70],[10,100]],                // mm Regen, Abzug
   windVor:   [[30,100],[50,60],[70,20],[90,0]],             // km/h, 90-%-Wert der Böen
   windTag:   [[25,100],[45,60],[60,30],[80,0]],             // km/h, stärkste Böe 8–16 Uhr
-  mittelVor: [[12,100],[25,70],[40,25],[55,0]],             // km/h, mittlerer Wind seit dem Neuschnee
-  mittelTag: [[10,100],[20,75],[35,30],[50,0]],             // km/h, mittlerer Wind 8–16 Uhr
+  mittelVor: [[20,100],[35,65],[55,20],[75,0]],             // km/h, mittlerer Wind seit dem Neuschnee
+  mittelTag: [[15,100],[30,70],[50,25],[70,0]],             // km/h, mittlerer Wind 8–16 Uhr
   sicht:     [[1,0],[5,40],[10,75],[20,100]],               // km
 };
 export const GEWICHTE = {neuschnee:30, kaelte:20, windVor:15, windTag:10, wetter:25};
 export const TEILE = {neuschnee:'Neuschnee', kaelte:'Kalt geblieben', windVor:'Wenig Wind davor', windTag:'Wenig Wind am Tag', wetter:'Sonne und Sicht'};
 
+// Böen und Mittelwind: der schlechtere Wert zählt doppelt
+const streng = (a, b) => (2*Math.min(a,b) + Math.max(a,b))/3;
 export function kurve(p, x) {
   if (x <= p[0][0]) return p[0][1];
   for (let i = 1; i < p.length; i++) if (x <= p[i][0]) {
@@ -36,6 +38,14 @@ function regenStunde(h, i) {
   return t > 1 ? Math.max(0, p - schneeStunde(h,i)/0.7) : 0;
 }
 
+// Wind und Böen auf Höhe der Region: freie Strömung zwischen den Druckflächen (rund 1000, 2000, 3000 m).
+// Der Bodenwind des Modells gilt oft für den Talboden und ist im Gebirge viel zu schwach.
+export function setzeWind(h, hoehe) {
+  const [a, b] = hoehe < 2000 ? ['900','800'] : ['800','700'], t = Math.max(0, Math.min(1, (hoehe - (hoehe < 2000 ? 1000 : 2000))/1000));
+  const u = h[`wind_speed_${a}hPa`], o = h[`wind_speed_${b}hPa`];
+  h.wind = h.time.map((_, i) => u[i] == null || o[i] == null ? h.wind_gusts_10m[i] == null ? null : h.wind_gusts_10m[i]*.6 : u[i] + (o[i]-u[i])*t);
+  h.boe = h.wind.map((w, i) => h.wind_gusts_10m[i] == null ? null : Math.max(w ?? 0, h.wind_gusts_10m[i]));
+}
 export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], jetzt = null) {
   const start = h.time.indexOf(tag + 'T00:00');
   if (start < 0) return null;
@@ -54,9 +64,9 @@ export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], je
   const regen = summe(vor.map(i => regenStunde(h,i)));
   const plus = summe(vor.map(i => Math.max(0, h.temperature_2m[i] ?? 0)));
   const tmax = Math.max(...vor.map(i => h.temperature_2m[i] ?? -99));
-  const boeVor = quantil(vor.map(i => h.wind_gusts_10m[i] ?? 0), .9);
-  const boeTag = Math.max(...am.map(i => h.wind_gusts_10m[i]));
-  const windVor = mittel(vor.map(i => h.wind_speed_10m[i] ?? 0)), windTag = mittel(am.map(i => h.wind_speed_10m[i] ?? 0));
+  const boeVor = quantil(vor.map(i => h.boe[i] ?? 0), .9);
+  const boeTag = Math.max(...am.map(i => h.boe[i]));
+  const windVor = mittel(vor.map(i => h.wind[i] ?? 0)), windTag = mittel(am.map(i => h.wind[i] ?? 0));
   const sonne = summe(am.map(i => h.sunshine_duration[i] ?? 0)) / 3600;
   const hatSicht = am.some(i => h.visibility[i] != null);
   const sichtKm = median(am.map(i => h.visibility[i]).filter(x => x != null).map(x => x/1000));
@@ -82,8 +92,8 @@ export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], je
   const t = {
     neuschnee: kurve(KURVEN.neuschnee, schnee*daempfung),
     kaelte: Math.max(0, kurve(KURVEN.waerme, plus) - kurve(KURVEN.regen, regen)),
-    windVor: (kurve(KURVEN.windVor, boeVor) + kurve(KURVEN.mittelVor, windVor))/2,
-    windTag: (kurve(KURVEN.windTag, boeTag) + kurve(KURVEN.mittelTag, windTag))/2,
+    windVor: streng(kurve(KURVEN.windVor, boeVor), kurve(KURVEN.mittelVor, windVor)),
+    windTag: streng(kurve(KURVEN.windTag, boeTag), kurve(KURVEN.mittelTag, windTag)),
   };
   const sonnenteil = 100*Math.min(1, sonne/6);
   const sichtteil = hatSicht ? mittel(am.filter(i => h.visibility[i] != null).map(i => kurve(KURVEN.sicht, h.visibility[i]/1000))) : sonnenteil;
@@ -93,7 +103,7 @@ export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], je
   const gs = summe(Object.keys(t).map(k => gewichte[k])) || 1;
   let punkte = 100*Math.exp(summe(Object.keys(t).map(k => gewichte[k]/gs*Math.log(Math.max(5,t[k])/100))));
   const wenigSchnee = hs != null && hs < 50;
-  if (wenigSchnee) punkte *= Math.max(.4, hs/50);
+  if (wenigSchnee) punkte *= Math.max(hsMess != null ? .4 : .7, hs/50);
   return {punkte: Math.round(punkte), teile: t, schnee, regen, plus, tmax, boeVor, boeTag, windVor, windTag, sonne, sichtKm, nassTag, tTag, nullgrad,
           hs, hsGemessen: hsMess != null, wenigSchnee, modell72, mess72, daempfung, summen, seitSchnee, ab: vor[0], bis, start};
 }

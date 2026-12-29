@@ -55,6 +55,7 @@ dialog::backdrop{background:#0008}
 .tage-s .weg{color:var(--leise)}.tage-s .weg i{background:var(--linie)}.tage-s i{display:block;background:var(--akzent);border-radius:4px 4px 0 0;margin:3px 0;min-height:2px}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{padding:7px 5px;text-align:right;border-bottom:1px solid var(--linie)}th{color:var(--leise);font-weight:600;vertical-align:bottom}th:first-child,td:first-child{text-align:left}
 .hinweis{color:var(--warn);font-weight:600}
+@media(max-width:899px){#kartenteil{height:auto;display:flex;flex-direction:column-reverse}#karte{height:46vh;min-height:300px}#ansichten{position:static;width:auto;border-radius:0;box-shadow:none;padding:4px 16px 10px;background:var(--bg);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}#legende{grid-column:1/-1}#hoehe-feld{margin:0}#ansichten label:first-child:has(+ [hidden]){grid-column:1/-1}}
 @media(min-width:900px){
  main{display:grid;grid-template-columns:440px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
  #kartenteil{grid-column:2;grid-row:1/3;height:100%}#liste-teil{overflow-y:auto}
