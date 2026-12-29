@@ -1,5 +1,6 @@
 import {REGIONEN} from './regionen.js';
-import {bewerte, kurve, schneeStunde, naheStationen, imPolygon, entfernung, urteil, GEWICHTE, TEILE} from './bewertung.js';
+import {kreisfarbe, legende, rasterwerte, maleFlaeche} from './farben.js';
+import {bewerte, schneeStunde, naheStationen, imPolygon, entfernung, urteil, GEWICHTE, TEILE} from './bewertung.js';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -7,7 +8,7 @@ const z = (x, n = 0) => x == null || !isFinite(x) ? '–' : (Math.round(x*10**n)
 const MUENCHEN = {name:'München', lat:48.137, lon:11.575};
 const LAWINE = 'https://static.avalanche.report';
 
-let ein = {umkreis:250, stufe:0, sortierung:'punkte', fenster:4, ansicht:'punkte', start:MUENCHEN, gewichte:{...GEWICHTE}, eigene:[]};
+let ein = {umkreis:250, stufe:0, sortierung:'punkte', fenster:4, ansicht:'punkte', hoehe:2000, start:MUENCHEN, gewichte:{...GEWICHTE}, eigene:[]};
 try { const alt = JSON.parse(localStorage.getItem('ein') || '{}'); ein = {...ein, ...alt, gewichte:{...GEWICHTE, ...alt.gewichte}}; } catch {}
 const merken = () => { try { localStorage.setItem('ein', JSON.stringify(ein)); } catch {} };
 
@@ -19,7 +20,7 @@ const plus = (tag, n) => { const d = new Date(tag + 'T12:00Z'); d.setUTCDate(d.g
 const tagText = (tag, o) => new Date(tag + 'T12:00Z').toLocaleDateString('de-DE', {timeZone:'UTC', ...o});
 
 let tag = +jetztStunde().slice(11,13) >= 13 ? plus(heute(),1) : heute();
-let wetter = new Map(), stationen = [], stufen = {}, grenzen = null, geladen = null, fehler = [], ergebnis = [];
+let wetter = new Map(), stationen = [], stufen = {}, grenzen = null, raster = null, hervor = null, geladen = null, fehler = [], ergebnis = [];
 
 const orte = () => [...REGIONEN, ...ein.eigene];
 async function json(u, ms = 25000) {
@@ -29,7 +30,7 @@ async function json(u, ms = 25000) {
 }
 
 async function ladeWetter(liste) {
-  const v = 'temperature_2m,snowfall,precipitation,snow_depth,freezing_level_height,visibility,cloud_cover,wind_speed_10m,wind_gusts_10m,sunshine_duration';
+  const v = 'temperature_2m,snowfall,precipitation,snow_depth,freezing_level_height,visibility,cloud_cover,wind_speed_10m,wind_gusts_10m,sunshine_duration,temperature_900hPa,temperature_800hPa,temperature_700hPa';
   for (let i = 0; i < liste.length; i += 30) {
     const t = liste.slice(i, i+30), f = k => t.map(o => o[k]).join(',');
     const d = await json(`https://api.open-meteo.com/v1/forecast?latitude=${f('lat')}&longitude=${f('lon')}&elevation=${f('hoehe')}&hourly=${v}&past_days=6&forecast_days=7&timezone=Europe%2FBerlin`);
@@ -56,6 +57,8 @@ async function ladeLawinen() {
   if (!neu[tage[0]] && !neu[tage[1]]) fehler.push('Lawinenstufen');
 }
 async function ladeGrenzen() { if (!grenzen) try { grenzen = await json('daten/lawinenregionen.json'); } catch { fehler.push('Lawinenregionen'); } }
+
+async function ladeRaster() { try { raster = await json('daten/raster.json?' + Math.floor(Date.now()/9e5)); } catch { if (!raster) fehler.push('Farbflächen'); } }
 
 function lawine(ort) {
   if (ort.eaws === undefined || ort.von !== grenzen) { ort.von = grenzen; ort.eaws = [...new Set((grenzen?.features ?? []).filter(f => imPolygon(ort.lon, ort.lat, f.geometry)).map(f => f.properties.id))].sort((a,b) => a.includes('Meteo')-b.includes('Meteo')); }
@@ -87,7 +90,7 @@ const farbe = r => r.law.stufe >= 4 ? 'aus' : 's' + (r.punkte >= 75 ? 3 : r.punk
 const raute = l => `<span class="law l${l.stufe}" role="img" aria-label="${l.stufe ? 'Lawinenwarnstufe ' + l.stufe : 'Lawinenwarnstufe unbekannt'}"><i>${l.stufe || '?'}</i></span>`;
 const himmel = r => r.nassTag > 1 ? 'Niederschlag' : r.sonne >= 5 ? 'sonnig' : r.sonne >= 2 ? 'teils sonnig' : 'kaum Sonne';
 const inTagen = n => n === 1 ? 'an 1 Tag' : `in ${n} Tagen`;
-const kurz = r => `${z(r.schnee)} cm neu, Böen ${z(r.boeTag)} km/h, ${himmel(r)}`;
+const kurz = r => `${z(r.schnee)} cm neu, Wind ${z(r.windTag)}, Böen ${z(r.boeTag)} km/h, ${himmel(r)}`;
 
 function sichtbar() {
   const s = {punkte:(a,b) => b.punkte-a.punkte, schnee:(a,b) => b.schnee-a.schnee, km:(a,b) => a.km-b.km}[ein.sortierung];
@@ -117,28 +120,67 @@ const karte = L.map('karte', {zoomControl:false, attributionControl:true}).setVi
 karte.attributionControl.setPrefix(false);
 L.control.zoom({position:'bottomright', zoomInTitle:'Vergrößern', zoomOutTitle:'Verkleinern'}).addTo(karte);
 L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:16, attribution:'© OpenStreetMap, SRTM | © OpenTopoMap'}).addTo(karte);
-// Was die Kreise zeigen: [Name, Erklärung, Wert, Güte 0–100]. Dunkel heißt immer günstig.
-const HS = [[0,0],[50,40],[100,70],[200,100]];
+// Was die Karte zeigt: [Name, Farbskala, Legende, Wert, kleine Zahl darunter]
+const PEGEL = {1000:'temperature_900hPa', 2000:'temperature_800hPa', 3000:'temperature_700hPa'};
+const grad = x => x == null ? '–' : z(x) + '°';
+function tHoehe(r, m, davor) {
+  const h = wetter.get(r.ort.id)?.[PEGEL[m]]; if (!h) return null;
+  const w = h.slice(davor ? r.ab : r.start+8, davor ? r.bis : r.start+16).filter(x => x != null);
+  return !w.length ? null : davor ? Math.max(...w) : w.reduce((a,b) => a+b)/w.length;
+}
+const inM = () => `in ${z(+ein.hoehe)} m`;
 const ANSICHTEN = {
-  punkte:['Gesamtpunkte', () => 'Punkte von 0 bis 100', r => z(r.punkte), r => r.punkte],
-  schnee:['Neuschnee', () => `cm ${inTagen(ein.fenster)} vor der Tour`, r => z(r.schnee), r => r.teile.neuschnee],
-  windTag:['Wind am Tourentag', () => 'stärkste Böe in km/h, 8 bis 16 Uhr', r => z(r.boeTag), r => r.teile.windTag],
-  windVor:['Wind davor', () => 'starke Böen in km/h, seit der Neuschnee fiel', r => z(r.boeVor), r => r.teile.windVor],
-  waerme:['Wärmster Wert davor', () => '°C, seit der Neuschnee fiel. Farbe zählt auch Dauer und Regen', r => z(r.tmax) + '°', r => r.teile.kaelte],
-  temp:['Temperatur am Tourentag', () => 'Mittel in °C, 8 bis 16 Uhr', r => z(r.tTag) + '°', null],
-  sonne:['Sonne', () => 'Stunden, 8 bis 16 Uhr', r => z(r.sonne), r => Math.min(100, r.sonne/6*100)],
-  sicht:['Sicht', () => 'km, mittlerer Wert am Tourentag', r => r.sichtKm == null ? '–' : r.sichtKm >= 20 ? '20+' : z(r.sichtKm), r => r.sichtKm == null ? 0 : kurve([[1,0],[5,40],[10,75],[20,100]], r.sichtKm)],
-  hs:['Schneehöhe', () => 'cm gesamt, gemessen oder Modell', r => z(r.hs), r => kurve(HS, r.hs ?? 0)],
+  punkte:['Gesamtpunkte', null, () => '<p>Punkte von 0 bis 100. Je dunkler, desto besser.</p>', r => r.punkte],
+  schnee:['Neuschnee', 'schnee', () => `cm ${inTagen(ein.fenster)} vor der Tour`, r => r.schnee],
+  windTag:['Wind am Tourentag', 'wind', () => 'km/h, 8 bis 16 Uhr. Groß: Mittel, klein: stärkste Böe', r => r.windTag, r => r.boeTag],
+  windVor:['Wind davor', 'wind', () => 'km/h, seit der Neuschnee fiel. Groß: Mittel, klein: Böen', r => r.windVor, r => r.boeVor],
+  waerme:['Wärmster Wert davor', 'temp', () => `°C ${inM()}, seit der Neuschnee fiel`, r => tHoehe(r, ein.hoehe, true)],
+  temp:['Temperatur am Tourentag', 'temp', () => `°C ${inM()}, Mittel 8 bis 16 Uhr`, r => tHoehe(r, ein.hoehe)],
+  sonne:['Sonne', 'sonne', () => 'Stunden, 8 bis 16 Uhr', r => r.sonne],
+  sicht:['Sicht', 'sicht', () => 'km, mittlerer Wert am Tourentag', r => r.sichtKm],
+  hs:['Schneehöhe', 'hs', () => 'cm gesamt. Kreise: gemessen oder Modell', r => r.hs],
 };
-const guete = g => g >= 75 ? 's3' : g >= 55 ? 's2' : g >= 40 ? 's1' : 's0';
+const breit = () => innerWidth >= 900;
 const marken = L.layerGroup().addTo(karte), flaechen = L.layerGroup();
 L.control.layers(null, {'Lawinenstufen':flaechen}, {collapsed:false, position:'topright'}).addTo(karte);
+karte.createPane('farbe').style.zIndex = 250;
+karte.getPane('farbe').style.pointerEvents = 'none';
+let farbbild = null; const nadeln = new Map();
+function zeigeFarbe() {
+  farbbild?.remove(); farbbild = null;
+  const [, skala, text] = ANSICHTEN[ein.ansicht];
+  $('hoehe-feld').hidden = !['waerme','temp'].includes(ein.ansicht);
+  const w = skala && raster ? rasterwerte(raster, ein.ansicht, tag, ein.fenster, ein.hoehe) : null;
+  $('legende').innerHTML = skala ? legende(skala, text() + (raster && !w ? '. Für diesen Tag fehlt die Farbfläche noch.' : '')) : text();
+  if (w) farbbild = L.imageOverlay(maleFlaeche(raster, w, skala), [[raster.lat[0], raster.lon[0]], [raster.lat[1], raster.lon[1]]], {pane:'farbe', opacity:.68, interactive:false}).addTo(karte);
+}
 function zeigeMarken(a) {
-  marken.clearLayers();
-  const [name, text, wert, g] = ANSICHTEN[ein.ansicht];
-  $('legende').textContent = `${text()}.${g ? ' Je dunkler, desto besser.' : ''}`;
-  for (const r of a) L.marker([r.ort.lat, r.ort.lon], {title:`${r.ort.name}: ${name} ${wert(r)}`, alt:r.ort.name, zIndexOffset:g ? Math.round(g(r)*10) : 0,
-    icon:L.divIcon({className:`punkt marke ${ein.ansicht === 'punkte' ? farbe(r) : g ? guete(g(r)) : 's1'}`, html:wert(r), iconSize:[36,36]})}).on('click', () => zeigeDetail(r.ort.id)).addTo(marken);
+  marken.clearLayers(); nadeln.clear();
+  const [name, skala, , wert, klein] = ANSICHTEN[ein.ansicht], g = klein ? 44 : 38;
+  for (const r of a) {
+    const x = wert(r), f = skala && kreisfarbe(skala, x), t = x == null ? '–' : skala === 'temp' ? grad(x) : z(x);
+    const m = L.marker([r.ort.lat, r.ort.lon], {alt:`${r.ort.name}: ${name} ${t}`, zIndexOffset:r.punkte*10,
+      icon:L.divIcon({className:`punkt marke ${f ? '' : farbe(r)}`, html:t + (klein ? `<small>${z(klein(r))}</small>` : ''), iconSize:[g,g]})})
+      .bindTooltip(esc(r.ort.name), {direction:'top', offset:[0,-g/2-4]})
+      .on('click', () => zeigeDetail(r.ort.id)).on('mouseover', () => zeile(r.ort.id)).on('mouseout', () => zeile(null)).addTo(marken);
+    if (f) { const e = m.getElement(); e.style.background = f.bg; e.style.color = f.fg; }
+    nadeln.set(r.ort.id, m);
+  }
+  if (hervor) hebeHervor(hervor);
+}
+function zeile(id) { for (const b of $('liste').querySelectorAll('.region')) b.classList.toggle('gewaehlt', b.dataset.id === id); }
+// Region auf der Karte markieren, bei Bedarf hinschwenken
+function hebeHervor(id) {
+  const alt = nadeln.get(hervor);
+  if (alt) { alt.getElement()?.classList.remove('gewaehlt'); alt.setZIndexOffset(0); alt.closeTooltip(); }
+  hervor = id; const m = nadeln.get(id); if (!m) return;
+  m.getElement()?.classList.add('gewaehlt'); m.setZIndexOffset(100000); m.openTooltip();
+  if (!karte.getBounds().pad(-.05).contains(m.getLatLng())) karte.panTo(m.getLatLng());
+}
+if (matchMedia('(hover:hover)').matches) {
+  $('liste').addEventListener('mouseover', e => { const b = e.target.closest('[data-id]'); if (b && b.dataset.id !== hervor) hebeHervor(b.dataset.id); });
+  $('liste').addEventListener('mouseleave', () => { if (!$('detail').open) hebeHervor(null); });
+  $('liste').addEventListener('focusin', e => { const b = e.target.closest('[data-id]'); if (b) hebeHervor(b.dataset.id); });
 }
 function zeigeFlaechen() {
   flaechen.clearLayers();
@@ -161,7 +203,7 @@ function zeigeDetail(id) {
   const h = wetter.get(id), l = r.law, w = {
     neuschnee:`${z(r.schnee)} cm ${inTagen(ein.fenster)}`,
     kaelte:`höchstens ${z(r.tmax)} °C${r.regen >= .5 ? `, ${z(r.regen)} mm Regen` : ''}`,
-    windVor:`Böen um ${z(r.boeVor)} km/h`, windTag:`Böen bis ${z(r.boeTag)} km/h`,
+    windVor:`Ø ${z(r.windVor)}, Böen um ${z(r.boeVor)} km/h`, windTag:`Ø ${z(r.windTag)}, Böen bis ${z(r.boeTag)} km/h`,
     wetter:`${z(r.sonne,1)} h Sonne, Sicht ${r.sichtKm == null ? 'unbekannt' : r.sichtKm >= 20 ? 'über 20 km' : z(r.sichtKm, r.sichtKm < 5 ? 1 : 0) + ' km'}`};
   const tage = Array.from({length:5}, (_, i) => { const a = r.bis-(5-i)*24; let s = 0; for (let k = Math.max(0,a); k < a+24; k++) s += schneeStunde(h,k); return {s, drin:i >= 5-ein.fenster, t:h.time[a+16]?.slice(0,10)}; });
   const abZeit = h.time[r.ab], seit = `${tagText(abZeit.slice(0,10),{weekday:'long'})}, ${+abZeit.slice(11,13)} Uhr`;
@@ -171,6 +213,7 @@ function zeigeDetail(id) {
   $('detail').innerHTML = `<div class="d">
   <div class="d-kopf"><span class="punkt ${farbe(r)}">${r.punkte}</span><div><h2 id="d-name">${esc(r.ort.name)}</h2><p>${urteil(r.punkte)}, bewertet auf ${z(r.ort.hoehe)} m, ${z(r.km)} km Luftlinie ab ${esc(ein.start.name)}</p></div><button type="button" data-zu aria-label="Schließen">✕</button></div>
   <div class="warnung">${raute(l)}<p>${lt}<a href="${bericht(r.ort)}" target="_blank" rel="noopener">Lagebericht öffnen</a>${l.stufe >= 3 && r.schnee >= 15 ? '<br><span class="hinweis">Viel Neuschnee bei erhöhter Lawinengefahr.</span>' : ''}</p></div>
+  <button type="button" class="zur-karte" data-karte>Auf der Karte zeigen</button>
   <h3>Warum ${r.punkte} Punkte?</h3>
   <div class="balken">${Object.keys(TEILE).map(k => `<div><span>${TEILE[k]}<em>${w[k]}</em></span><i style="--w:${Math.round(r.teile[k])}%"></i></div>`).join('')}</div>
   <p class="klein">Kälte und Wind davor zählen ab ${seit}. ${r.seitSchnee ? 'Seitdem fiel der Neuschnee, der jetzt oben liegt.' : 'Es gab kaum Neuschnee, deshalb zählt der ganze gewählte Zeitraum.'}</p>
@@ -180,16 +223,23 @@ function zeigeDetail(id) {
   <p class="klein">Jeweils 24 Stunden bis 8 Uhr früh. Blau zählt mit.</p>
   <div class="scroll"><table><thead><tr><th>Summe</th>${r.summen.map((_, i) => `<th>${i+1} ${i ? 'Tage' : 'Tag'}</th>`).join('')}</tr></thead><tbody><tr><td>cm</td>${r.summen.map((s, i) => `<td>${i+1 === ein.fenster ? `<b>${z(s)}</b>` : z(s)}</td>`).join('')}</tr></tbody></table></div>
   <h3>${tagText(tag,{weekday:'long',day:'numeric',month:'long'})}</h3>
-  <div class="scroll"><table><thead><tr><th>Uhr</th><th>°C</th><th>Böen km/h</th><th>Wolken %</th><th>Sicht km</th><th>0-Grad-Grenze</th></tr></thead><tbody>${std.map(i => `<tr><td>${+h.time[i].slice(11,13)}</td><td>${z(h.temperature_2m[i])}</td><td>${z(h.wind_gusts_10m[i])}</td><td>${z(h.cloud_cover[i])}</td><td>${h.visibility[i] == null ? '–' : z(h.visibility[i]/1000, h.visibility[i] < 5000 ? 1 : 0)}</td><td>${z(h.freezing_level_height[i])} m</td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Uhr</th><th>°C</th><th>Wind km/h</th><th>Böen km/h</th><th>Wolken %</th><th>Sicht km</th><th>0-Grad-Grenze</th></tr></thead><tbody>${std.map(i => `<tr><td>${+h.time[i].slice(11,13)}</td><td>${z(h.temperature_2m[i])}</td><td>${z(h.wind_speed_10m[i])}</td><td>${z(h.wind_gusts_10m[i])}</td><td>${z(h.cloud_cover[i])}</td><td>${h.visibility[i] == null ? '–' : z(h.visibility[i]/1000, h.visibility[i] < 5000 ? 1 : 0)}</td><td>${z(h.freezing_level_height[i])} m</td></tr>`).join('')}</tbody></table></div>
+  <h3>Temperatur nach Höhe</h3>
+  <div class="scroll"><table><thead><tr><th>Höhe</th>${[1000,2000,3000].map(m => `<th>${z(m)} m</th>`).join('')}</tr></thead><tbody><tr><td>Wärmster Wert, seit der Neuschnee fiel</td>${[1000,2000,3000].map(m => `<td>${grad(tHoehe(r,m,true))}</td>`).join('')}</tr><tr><td>Mittel am Tourentag</td>${[1000,2000,3000].map(m => `<td>${grad(tHoehe(r,m))}</td>`).join('')}</tr></tbody></table></div>
   <h3>Gemessen an Stationen</h3>
   ${r.st.length ? `<div class="scroll"><table><thead><tr><th>Station</th><th>Schnee cm</th><th>24 h</th><th>72 h</th><th>°C</th><th>Böen km/h</th></tr></thead><tbody>${r.st.map(s => `<tr><td>${esc(s.n)}<br>${z(s.h)} m</td><td>${z(s.hs)}</td><td>${s.d24 == null ? '–' : (s.d24 > .5 ? '+' : '') + z(s.d24)}</td><td>${s.d72 == null ? '–' : (s.d72 > .5 ? '+' : '') + z(s.d72)}</td><td>${z(s.t)}</td><td>${z(s.b)}</td></tr>`).join('')}</tbody></table></div>
   <p class="klein">Änderung der Schneehöhe. Schnee setzt sich, deshalb fällt sie kleiner aus als der gefallene Neuschnee.${r.modell72 != null ? ` Das Modell rechnet für die letzten 72 Stunden mit ${z(r.modell72)} cm.` : ''}</p>${r.daempfung < 1 ? '<p class="hinweis">Die Stationen melden deutlich weniger als das Modell. Der Neuschnee zählt deshalb weniger.</p>' : ''}`
   : '<p>In der Nähe gibt es keine frei verfügbare Station auf passender Höhe. Die Werte stammen nur aus dem Wettermodell.</p>'}
   </div>`;
-  if (!$('detail').open) $('detail').showModal();
+  if (!$('detail').open) breit() ? $('detail').show() : $('detail').showModal();
+  hebeHervor(id); if (breit()) karte.setView([r.ort.lat, r.ort.lon], Math.max(8, karte.getZoom()));
   $('detail').scrollTop = 0;
 }
-$('detail').addEventListener('click', e => { if (e.target === $('detail') || e.target.closest('[data-zu]')) $('detail').close(); });
+$('detail').addEventListener('close', () => { if (breit()) hebeHervor(null); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('detail').open) $('detail').close(); });
+$('detail').addEventListener('click', e => {
+  if (e.target.closest('[data-karte]')) { const o = orte().find(o => o.id === hervor); $('detail').close(); $('kartenteil').scrollIntoView(); if (o) karte.setView([o.lat, o.lon], 9); return; }
+  if (e.target === $('detail') || e.target.closest('[data-zu]')) $('detail').close(); });
 
 // ---------- Eigene Orte ----------
 async function neuerOrt(name, lat, lon, hoehe) {
@@ -211,12 +261,12 @@ $('suche').addEventListener('submit', async e => {
 });
 
 // ---------- Bedienung ----------
-function alles() { zeigeTage(); rechne(); zeigeListe(); zeigeFlaechen(); zeigeEigene(); $('start').textContent = ein.start.name; }
+function alles() { zeigeTage(); rechne(); zeigeListe(); zeigeFarbe(); zeigeFlaechen(); zeigeEigene(); $('start').textContent = ein.start.name; }
 $('tage').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tag = b.dataset.t; alles(); } });
 $('liste').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) zeigeDetail(b.dataset.id); });
 $('ansicht').innerHTML = Object.entries(ANSICHTEN).map(([k, a]) => `<option value="${k}">${a[0]}</option>`).join('');
 if (!ANSICHTEN[ein.ansicht]) ein.ansicht = 'punkte';
-for (const k of ['ansicht','umkreis','stufe','sortierung','fenster']) { $(k).value = ein[k]; $(k).addEventListener('change', () => { ein[k] = k === 'sortierung' || k === 'ansicht' ? $(k).value : +$(k).value; merken(); alles(); }); }
+for (const k of ['ansicht','hoehe','umkreis','stufe','sortierung','fenster']) { $(k).value = ein[k]; $(k).addEventListener('change', () => { ein[k] = k === 'sortierung' || k === 'ansicht' ? $(k).value : +$(k).value; merken(); alles(); }); }
 function zeigeRegler() { $('regler').innerHTML = Object.keys(TEILE).map(k => `<label>${TEILE[k]}<input id="g-${k}" type="range" min="0" max="50" step="5" value="${ein.gewichte[k]}"></label>`).join(''); }
 $('regler').addEventListener('input', e => { ein.gewichte[e.target.id.slice(2)] = +e.target.value; merken(); alles(); });
 $('zurueck').addEventListener('click', () => { ein.gewichte = {...GEWICHTE}; merken(); zeigeRegler(); alles(); });
@@ -227,7 +277,7 @@ $('standort').addEventListener('click', () => navigator.geolocation?.getCurrentP
 let laeuft = false;
 async function laden() {
   if (laeuft) return; laeuft = true; $('neu').disabled = true; $('neu').textContent = 'Lädt …'; fehler = [];
-  await Promise.all([ladeWetter(orte()).catch(() => fehler.push('Wetterprognose')), ladeStationen(), ladeLawinen(), ladeGrenzen()]);
+  await Promise.all([ladeWetter(orte()).catch(() => fehler.push('Wetterprognose')), ladeStationen(), ladeLawinen(), ladeGrenzen(), ladeRaster()]);
   geladen = new Date(); if (tag < heute()) tag = heute();
   laeuft = false; $('neu').disabled = false; $('neu').textContent = 'Aktualisieren'; alles();
 }

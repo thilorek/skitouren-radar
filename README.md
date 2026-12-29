@@ -6,6 +6,8 @@ Private Web-App: Wo passen Neuschnee, Kälte, Wind und Sicht am Tourentag zusamm
 
 - `site/regionen.js`: Liste der Regionen und Bewertungshöhen
 - `site/bewertung.js`: Rechenlogik und Schwellenwerte (`KURVEN`, `GEWICHTE`)
+- `site/farben.js`: Farbskalen und Farbflächen der Karte
+- `scripts/raster.py`: holt etwa alle 6 Stunden das Wetterraster für die Farbflächen
 - `scripts/daten.py`: holt alle 3 Stunden Schweizer Stationsdaten und die Grenzen der Lawinenregionen
 - Prognose, Stationen in Tirol und Lawinenstufen lädt der Browser bei jedem Öffnen direkt
 

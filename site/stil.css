@@ -12,7 +12,8 @@ header{padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:var(--
 #tage button{flex:1 0 auto;padding:5px 11px;line-height:1.2;font-weight:600}#tage small{display:block;font-weight:400;font-size:13px}
 #tage button[aria-pressed=true]{background:var(--akzent);color:var(--auf-akzent);border-color:var(--akzent)}
 #kartenteil{position:relative;height:50vh;min-height:320px}#karte{height:100%;background:var(--linie);z-index:0}
-#ansichten{position:absolute;top:10px;left:10px;width:200px;padding:7px 9px;background:var(--karte);border-radius:10px;box-shadow:0 1px 6px #0005;font-size:13px}#ansichten select{width:100%;font-weight:600;padding:0 6px}#legende{margin:5px 0 0;line-height:1.3;color:var(--leise)}
+#ansichten{position:absolute;top:10px;left:10px;width:214px;padding:7px 9px;background:var(--karte);border-radius:10px;box-shadow:0 1px 6px #0005;font-size:13px}#ansichten select{width:100%;font-weight:600;padding:0 6px}#legende{margin-top:8px;line-height:1.3;color:var(--leise)}#legende p{margin:3px 0 0}#hoehe-feld{display:block;margin-top:5px}#hoehe-feld[hidden]{display:none}
+.skala{height:12px;border-radius:3px;margin:0 9px}.ticks{position:relative;height:17px;margin:1px 9px 0;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}.ticks span{position:absolute;transform:translateX(-50%)}
 #liste-teil{padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
 #lage{margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35}
 .filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
@@ -37,7 +38,10 @@ details[open]{padding-bottom:14px}summary{min-height:48px;display:flex;align-ite
 #suche{display:flex;gap:8px;align-items:end;margin-top:16px}#suche label{flex:1}#suche input{width:100%}
 #treffer button,#eigene button{display:block;width:100%;text-align:left;margin-top:6px}
 .leaflet-tile-pane{filter:saturate(.35) brightness(1.12)}.leaflet-control-layers input{min-height:0;vertical-align:middle;margin:0 6px 0 0;top:0;width:18px;height:18px}.leaflet-container{font-family:inherit}.leaflet-control-layers label{font-size:14px;padding:3px 0}
-.marke{width:36px!important;height:36px!important;font-size:15px;cursor:pointer}.marke.gewaehlt{outline:3px solid #d6127e}
+.marke{font-size:15px;line-height:1;cursor:pointer;align-content:center}.marke small{display:block;font-size:11px;font-weight:600;margin-top:2px}.marke.gewaehlt{outline:5px solid #d6127e;outline-offset:1px}
+.leaflet-tooltip{font-size:15px;font-weight:700;background:#d6127e;color:#fff;border:0;padding:4px 9px}.leaflet-tooltip::before{display:none}
+.region:hover,.region.gewaehlt{background:color-mix(in srgb,#d6127e 12%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,#d6127e 12%,transparent)}
+.zur-karte{margin-top:14px;width:100%}
 @media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:saturate(.3) brightness(.62)}.leaflet-control-layers,.leaflet-bar a,.leaflet-control-attribution{background:#172a33!important;color:#e8f0f0!important}}
 dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(640px,100vw);max-width:none;max-height:92dvh;margin:auto auto 0;border-radius:16px 16px 0 0;overflow:auto}
 dialog::backdrop{background:#0008}
@@ -55,6 +59,6 @@ dialog::backdrop{background:#0008}
  main{display:grid;grid-template-columns:440px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
  #kartenteil{grid-column:2;grid-row:1/3;height:100%}#liste-teil{overflow-y:auto}
  #tage{flex-wrap:wrap;overflow:visible}#tage button{flex:1 1 auto;padding:5px 6px;font-size:15px}
- dialog{margin:auto;border-radius:16px}
+ dialog{position:fixed;inset:0 auto 0 0;z-index:1000;margin:0;width:440px;height:100%;max-height:none;border-radius:0;box-shadow:0 0 18px #0006}.zur-karte{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
