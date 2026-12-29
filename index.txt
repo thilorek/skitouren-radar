@@ -1,0 +1,22 @@
+00 200 len=38724 cors=* ct=application/json; charset=utf-8 lm=None https://api.open-meteo.com/v1/forecast?latitude=47.65,47.08&longitude=11.85,11.65&elevation=1700,2300&hourly=temperature_2m,snowfall,snow_depth,freezing_level_height,visibility,cloud_cover_low,cloud_cover,wind_speed_10m,wind_gusts_10m,precipitation,rain&daily=sunshine_duration,daylight_duration,weather_code&past_days=5&forecast_days=5&timezone=Europe%2FBerlin
+01 200 len=31345 cors=None ct=application/json lm=None https://measurement-api.slf.ch/public/api/imis/stations
+02 200 len=3406715 cors=None ct=application/json lm=None https://measurement-api.slf.ch/public/api/imis/measurements
+03 FEHLER <HTTPError 404: 'Not Found'> https://measurement-api.slf.ch/public/api/imis/measurements-daily
+04 200 len=15524 cors=None ct=application/json lm=None https://measurement-api.slf.ch/openapi.json
+05 200 len=900 cors=None ct=text/html; charset=utf-8 lm=None https://measurement-api.slf.ch/
+06 200 len=215567 cors=* ct=application/geo+json lm=Tue, 29 Dec 2026 18:16:58 GMT https://static.avalanche.report/weather_stations/stations.geojson
+07 FEHLER URLError(TimeoutError('timed out')) https://wiski.tirol.gv.at/lawine/produkte/ogd.geojson
+08 200 len=119370 cors=* ct=application/json lm=Tue, 29 Dec 2026 18:07:46 GMT https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29.ratings.json
+09 200 len=119019 cors=* ct=application/json lm=Tue, 29 Dec 2026 18:07:46 GMT https://static.avalanche.report/eaws_bulletins/2026-12-30/2026-12-30.ratings.json
+10 200 len=2190 cors=* ct=application/json lm=Tue, 29 Dec 2026 15:37:17 GMT https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-DE-BY.ratings.json
+11 200 len=9156 cors=* ct=application/json lm=Tue, 29 Dec 2026 15:37:14 GMT https://static.avalanche.report/eaws_bulletins/2026-12-29/2026-12-29-AT-07.ratings.json
+12 200 len=34585 cors=* ct=application/json lm=Tue, 29 Dec 2026 16:00:03 GMT https://static.avalanche.report/bulletins/latest/EUREGIO_de_CAAMLv6.json
+13 200 len=2096256 cors=* ct=application/json; charset=utf-8 lm=None https://aws.slf.ch/api/bulletin/caaml/de/json
+14 200 len=72068 cors=* ct=application/json lm=Wed, 23 Dec 2026 13:55:12 GMT https://regions.avalanches.org/micro-regions/DE-BY_micro-regions.geojson.json
+15 200 len=40162 cors=* ct=application/json lm=Wed, 23 Dec 2026 13:55:17 GMT https://regions.avalanches.org/micro-regions/latest/DE-BY_micro-regions.geojson.json
+16 200 len=6233104 cors=* ct=application/geo+json lm=Wed, 23 Dec 2026 13:55:18 GMT https://regions.avalanches.org/micro-regions.geojson
+17 FEHLER <HTTPError 404: 'Not Found'> https://lawinenwarndienst.bayern.de/schnee-wetter-bayern/automatische-schneemessstationen/
+18 200 len=86830 cors=* ct=application/json lm=None https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min/metadata
+19 200 len=50259 cors=* ct=image/png lm=None https://a.tile.opentopomap.org/8/136/89.png
+20 FEHLER URLError(gaierror(-2, 'Name or service not known')) https://robots.invalid/
+21 200 len=25 cors=* ct=text/plain; charset=utf-8 lm=None https://api.open-meteo.com/robots.txt
