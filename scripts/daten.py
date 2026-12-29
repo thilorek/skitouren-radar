@@ -6,7 +6,7 @@ SLF = 'https://measurement-api.slf.ch/public/api/imis'
 def hole(u):
     for v in range(3):
         try:
-            r = urllib.request.Request(u, headers={'User-Agent': 'skitouren-radar (privat; github.com/thilorek/Skitouren-Radar)'})
+            r = urllib.request.Request(u, headers={'User-Agent': 'skitouren-radar (privat; github.com/thilorek/skitouren-radar)'})
             return json.load(urllib.request.urlopen(r, timeout=60))
         except Exception as e:
             print('Versuch', v+1, u, e, file=sys.stderr); time.sleep(4)

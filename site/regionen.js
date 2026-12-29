@@ -49,9 +49,7 @@ export const REGIONEN = [
   ['livigno','Livigno','IT',46.50,10.12,2400],
   ['presanella','Adamello-Presanella','IT',46.22,10.62,2300],
   ['paradiso','Gran Paradiso','IT',45.55,7.22,2600],
-  ['maira','Val Maira','IT',44.50,7.03,2300],
   ['julisch','Julische Alpen','SI',46.42,13.72,1800],
   ['chamonix','Chamonix','FR',45.99,6.92,2300],
   ['queyras','Queyras','FR',44.75,6.87,2300],
-  ['lyngen','Lyngen','NO',69.62,20.15,700],
 ].map(([id,name,land,lat,lon,hoehe]) => ({id,name,land,lat,lon,hoehe}));

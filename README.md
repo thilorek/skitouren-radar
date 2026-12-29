@@ -2,7 +2,7 @@
 
 Private Web-App: Wo passen Neuschnee, Kälte, Wind und Sicht am Tourentag zusammen?
 
-**App:** https://thilorek.github.io/Skitouren-Radar/
+**App:** https://thilorek.github.io/skitouren-radar/
 
 - `site/regionen.js`: Liste der Regionen und Bewertungshöhen
 - `site/bewertung.js`: Rechenlogik und Schwellenwerte (`KURVEN`, `GEWICHTE`)

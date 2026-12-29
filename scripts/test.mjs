@@ -17,4 +17,5 @@ assert.equal(kurve(KURVEN.neuschnee,15),47.5);
 assert(imPolygon(.5,.5,{type:'Polygon',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]]}));
 const st=[{d72:1,hs:100},{d72:0,hs:120}]; const x=bewerte(lauf(d=>d>=5&&d<=6?{snowfall:.8,precipitation:1.2}:{}),'2027-01-08',4,undefined,st,'2027-01-07T12:00');
 assert.equal(x.daempfung,.7); assert.equal(x.hs,110);
+for (let n=1;n<=5;n++) { const y=bewerte(lauf(d=>d>=3&&d<8?{snowfall:.5,precipitation:.7}:{}),'2027-01-08',n); assert(Math.abs(y.schnee-(n*12-4))<.6, n+' '+y.schnee); assert.equal(y.schnee,y.summen[n-1]); }
 console.log('Tests ok');

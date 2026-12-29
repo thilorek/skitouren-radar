@@ -37,12 +37,14 @@ function regenStunde(h, i) {
 export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], jetzt = null) {
   const start = h.time.indexOf(tag + 'T00:00');
   if (start < 0) return null;
-  const bis = start + 8, von = Math.max(0, bis - fenster*24);
-  const vor = []; for (let i = von; i < bis; i++) vor.push(i);
+  const bis = start + 8;
+  // Neuschnee zählt im gewählten Fenster, Wind und Wärme immer über mindestens 3 Tage
+  const stunden = n => { const a = []; for (let i = Math.max(0, bis - n*24); i < bis; i++) a.push(i); return a; };
+  const rueckblick = Math.max(3, fenster), vor = stunden(rueckblick);
   const am = []; for (let i = start+8; i < start+16; i++) am.push(i);
   if (am.some(i => h.temperature_2m[i] == null || h.wind_gusts_10m[i] == null)) return null;
 
-  const schnee = summe(vor.map(i => schneeStunde(h,i)));
+  const summen = [1,2,3,4,5].map(n => summe(stunden(n).map(i => schneeStunde(h,i)))), schnee = summen[fenster-1];
   const regen = summe(vor.map(i => regenStunde(h,i)));
   const plus = summe(vor.map(i => Math.max(0, h.temperature_2m[i] ?? 0)));
   const tmax = Math.max(...vor.map(i => h.temperature_2m[i] ?? -99));
@@ -86,7 +88,7 @@ export function bewerte(h, tag, fenster, gewichte = GEWICHTE, stationen = [], je
   const wenigSchnee = hs != null && hs < 50;
   if (wenigSchnee) punkte *= Math.max(.4, hs/50);
   return {punkte: Math.round(punkte), teile: t, schnee, regen, plus, tmax, boeVor, boeTag, sonne, sichtKm, nassTag, tTag, nullgrad,
-          hs, hsGemessen: hsMess != null, wenigSchnee, modell72, mess72, daempfung, von, bis, start};
+          hs, hsGemessen: hsMess != null, wenigSchnee, modell72, mess72, daempfung, summen, rueckblick, bis, start};
 }
 
 export function entfernung(a, b) {

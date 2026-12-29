@@ -20,10 +20,14 @@
     <div class="kopf"><h1>Skitouren-Radar</h1><button id="neu" type="button">Aktualisieren</button></div>
     <div id="tage" role="group" aria-label="Tourentag"></div>
   </header>
-  <div id="karte" aria-label="Karte der Regionen"></div>
+  <div id="kartenteil">
+    <div id="karte" aria-label="Karte der Regionen"></div>
+    <div id="ansichten"><label>Karte zeigt<select id="ansicht"></select></label><p id="legende"></p></div>
+  </div>
   <section id="liste-teil">
     <p id="lage" role="status">Lade Wetterdaten …</p>
     <div class="filter">
+      <label>Neuschnee aus<select id="fenster"><option value="1">1 Tag</option><option value="2">2 Tagen</option><option value="3">3 Tagen</option><option value="4">4 Tagen</option><option value="5">5 Tagen</option></select></label>
       <label>Umkreis<select id="umkreis"><option value="150">150 km</option><option value="250">250 km</option><option value="400">400 km</option><option value="0">alle</option></select></label>
       <label>Lawinenstufe<select id="stufe"><option value="0">alle</option><option value="2">bis 2</option><option value="3">bis 3</option></select></label>
       <label>Sortierung<select id="sortierung"><option value="punkte">Punkte</option><option value="schnee">Neuschnee</option><option value="km">Entfernung</option></select></label>
@@ -31,7 +35,6 @@
     <ol id="liste"></ol>
     <details id="einstellungen">
       <summary>Einstellungen</summary>
-      <label class="zeile">Neuschnee zählen über<select id="fenster"><option value="3">3 Tage</option><option value="4">4 Tage</option><option value="5">5 Tage</option></select></label>
       <div class="zeile"><span>Startpunkt: <b id="start"></b></span><button id="standort" type="button">Mein Standort</button></div>
       <p class="klein">Wie wichtig ist dir was?</p>
       <div id="regler"></div>
