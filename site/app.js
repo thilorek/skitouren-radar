@@ -269,11 +269,19 @@ const ART = {peak:'Gipfel', volcano:'Gipfel', saddle:'Sattel', mountain_pass:'Pa
 const SIEDLUNG = ['city','town','village','hamlet','suburb'];
 let pin = null, suchNr = 0, suchUhr = 0, funde = [];
 async function suche(q) {
-  const nr = ++suchNr, c = karte.getCenter();
+  const nr = ++suchNr;
   let t = [];
+  const photon = async (extra, n) => (await json(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lang=de&limit=${n}${extra}`, 10000)).features
+    .filter(f => f.properties.name && f.properties.osm_key !== 'highway')
+    .map(f => { const p = f.properties; return {name:p.name, art:p.osm_value, wo:[p.city ?? p.county, p.state, p.countrycode], lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0]}; });
   try {
-    const d = await json(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lang=de&limit=8&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}&zoom=7`, 10000);
-    t = d.features.filter(f => f.properties.name).map(f => { const p = f.properties; return {name:p.name, art:p.osm_value, wo:[p.city ?? p.county, p.state, p.countrycode], lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0]}; });
+    // Erst Gipfel und Orte im Alpenraum, weltweit nur, wenn es dort nichts gibt
+    const alpen = '&bbox=5,43.5,17,48.4';
+    t = (await Promise.all([photon(alpen + '&osm_tag=natural:peak', 15), photon(alpen, 10)])).flat();
+    if (!t.length) t = await photon('', 8);
+    // Genauer Name zuerst, dann Gipfel und Hütten, dann das Nächstgelegene
+    const n = x => x.toLocaleLowerCase('de'), rang = o => (n(o.name) === n(q) ? 0 : n(o.name).startsWith(n(q)) ? 10 : 20) + (['peak','alpine_hut','mountain_pass','saddle',...SIEDLUNG].includes(o.art) ? 0 : 5);
+    t.sort((x, y) => rang(x)-rang(y) || entfernung(ein.start, x)-entfernung(ein.start, y));
   } catch {
     try { const d = await json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=de`, 10000);
       t = (d.results ?? []).map(o => ({name:o.name, art:/^PPL/.test(o.feature_code) ? 'village' : o.feature_code === 'MT' || o.feature_code === 'PK' ? 'peak' : '', wo:[o.admin2, o.admin1, o.country_code], lat:o.latitude, lon:o.longitude}));
@@ -281,12 +289,12 @@ async function suche(q) {
   }
   if (nr !== suchNr) return;
   // gleiche Namen am selben Ort nur einmal zeigen
-  funde = t.filter((o, i) => !t.slice(0, i).some(x => x.name === o.name && entfernung(x, o) < 2));
+  funde = t.filter((o, i) => !t.slice(0, i).some(x => x.name === o.name && entfernung(x, o) < 2)).slice(0, 8);
   $('treffer').innerHTML = funde.length ? funde.map((o, i) => `<button type="button" data-i="${i}">${esc(o.name)}<small>${esc([ART[o.art], ...o.wo].filter((x, k, a) => x && x !== o.name && a.indexOf(x) === k).join(', '))}</small></button>`).join('') : '<p>Nichts gefunden.</p>';
 }
 function sucheZu() { suchNr++; clearTimeout(suchUhr); $('treffer').innerHTML = ''; }
 async function setzePin(o) {
-  sucheZu(); $('ort').value = o.name; $('ort').blur(); pin?.remove();
+  sucheZu(); $('ort').value = o.name; $('ort').blur(); karte.closePopup(); pin?.remove();
   if ($('detail').open) $('detail').close();
   const info = document.createElement('div'); info.className = 'pin-info';
   const m = pin = L.marker([o.lat, o.lon], {alt:o.name, zIndexOffset:200000, icon:L.divIcon({className:'pin', iconSize:[34,46], iconAnchor:[17,45], popupAnchor:[0,-42],
@@ -299,7 +307,7 @@ async function setzePin(o) {
   karte.setView([o.lat, o.lon], 12, {animate:false}); m.openPopup();
   try {
     const h = (await json(`https://api.open-meteo.com/v1/elevation?latitude=${o.lat.toFixed(4)}&longitude=${o.lon.toFixed(4)}`)).elevation[0], ort = SIEDLUNG.includes(o.art), ziel = Math.round((ort ? h+800 : h)/50)*50;
-    info.innerHTML = `<b>${esc(o.name)}</b><p>${ART[o.art] ? ART[o.art] + ', r' : 'R'}und ${z(Math.round(h/10)*10)} m</p><button type="button" data-bewerten="${ziel}">Auf ${z(ziel)} m bewerten</button><button type="button" data-pin-weg>Pin entfernen</button>`;
+    info.innerHTML = `<b>${esc(o.name)}</b><p>${ART[o.art] ? ART[o.art] + ', r' : 'R'}und ${z(Math.round(h/10)*10)} m${o.art === 'peak' ? ' laut Geländemodell, der Gipfel ist oft etwas höher' : ''}</p><button type="button" data-bewerten="${ziel}">Auf ${z(ziel)} m bewerten</button><button type="button" data-pin-weg>Pin entfernen</button>`;
     m.getPopup()?.update();
   } catch {}
 }
