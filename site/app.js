@@ -278,9 +278,11 @@ async function suche(q) {
     // Erst Gipfel und Orte im Alpenraum, weltweit nur, wenn es dort nichts gibt
     const alpen = '&bbox=5,43.5,17,48.4';
     t = (await Promise.all([photon(alpen + '&osm_tag=natural:peak', 15), photon(alpen, 10)])).flat();
-    if (!t.length) t = await photon('', 8);
-    // Genauer Name zuerst, dann Gipfel und Hütten, dann das Nächstgelegene
-    const n = x => x.toLocaleLowerCase('de'), rang = o => (n(o.name) === n(q) ? 0 : n(o.name).startsWith(n(q)) ? 10 : 20) + (['peak','alpine_hut','mountain_pass','saddle',...SIEDLUNG].includes(o.art) ? 0 : 5);
+    // Photon liefert auch nur ähnlich klingende Namen: dann weltweit nachsehen
+    const n = x => x.toLocaleLowerCase('de').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replaceAll('ø', 'o');
+    if (!t.some(o => n(o.name).includes(n(q)))) t = [...await photon('', 8), ...t];
+    // Genauer Name zuerst, dann Gipfel und Hütten, dann Orte, dann das Nächstgelegene
+    const rang = o => (n(o.name) === n(q) ? 0 : n(o.name).startsWith(n(q)) ? 10 : 20) + (['peak','alpine_hut','mountain_pass','saddle'].includes(o.art) ? 0 : SIEDLUNG.includes(o.art) ? 3 : 5);
     t.sort((x, y) => rang(x)-rang(y) || entfernung(ein.start, x)-entfernung(ein.start, y));
   } catch {
     try { const d = await json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=de`, 10000);
@@ -304,10 +306,11 @@ async function setzePin(o) {
     if (e.target.closest('[data-pin-weg]')) { m.remove(); if (pin === m) pin = null; $('ort').value = ''; }
     const b = e.target.closest('[data-bewerten]'); if (b) { b.disabled = true; m.closePopup(); neuerOrt(o.name, o.lat, o.lon, +b.dataset.bewerten); }
   };
-  karte.setView([o.lat, o.lon], 12, {animate:false}); m.openPopup();
+  karte.setView([o.lat, o.lon], 12, {animate:false}); if (!breit()) karte.panBy([0, -Math.max(0, karte.getSize().y/2-55)], {animate:false}); m.openPopup();
+  if (!breit()) $('ansichten').scrollIntoView();
   try {
     const h = (await json(`https://api.open-meteo.com/v1/elevation?latitude=${o.lat.toFixed(4)}&longitude=${o.lon.toFixed(4)}`)).elevation[0], ort = SIEDLUNG.includes(o.art), ziel = Math.round((ort ? h+800 : h)/50)*50;
-    info.innerHTML = `<b>${esc(o.name)}</b><p>${ART[o.art] ? ART[o.art] + ', r' : 'R'}und ${z(Math.round(h/10)*10)} m${o.art === 'peak' ? ' laut Geländemodell, der Gipfel ist oft etwas höher' : ''}</p><button type="button" data-bewerten="${ziel}">Auf ${z(ziel)} m bewerten</button><button type="button" data-pin-weg>Pin entfernen</button>`;
+    info.innerHTML = `<b>${esc(o.name)}</b><p>${ART[o.art] ? ART[o.art] + ', r' : 'R'}und ${z(Math.round(h/10)*10)} m${o.art === 'peak' ? ' (Modell, Gipfel oft höher)' : ''}</p><button type="button" data-bewerten="${ziel}">Auf ${z(ziel)} m bewerten</button><button type="button" data-pin-weg>Pin entfernen</button>`;
     m.getPopup()?.update();
   } catch {}
 }
