@@ -264,14 +264,50 @@ function zeigeEigene() {
   $('eigene').innerHTML = ein.eigene.map(o => `<button type="button" data-weg="${esc(o.id)}">${esc(o.name)} entfernen</button>`).join('');
 }
 $('eigene').addEventListener('click', e => { const i = e.target.dataset.weg; if (i) { ein.eigene = ein.eigene.filter(o => o.id !== i); merken(); alles(); } });
-$('suche').addEventListener('submit', async e => {
-  e.preventDefault(); const q = $('ort').value.trim(); if (!q) return;
+// ---------- Suche mit Pin ----------
+const ART = {peak:'Gipfel', volcano:'Gipfel', saddle:'Sattel', mountain_pass:'Pass', alpine_hut:'Hütte', wilderness_hut:'Hütte', glacier:'Gletscher', valley:'Tal', city:'Stadt', town:'Stadt', village:'Ort', hamlet:'Ort', suburb:'Ortsteil', locality:'Flurname', ridge:'Grat', water:'See', mountain_range:'Gebirge'};
+const SIEDLUNG = ['city','town','village','hamlet','suburb'];
+let pin = null, suchNr = 0, suchUhr = 0, funde = [];
+async function suche(q) {
+  const nr = ++suchNr, c = karte.getCenter();
+  let t = [];
   try {
-    const d = await json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=de`), t = d.results ?? [];
-    $('treffer').innerHTML = t.length ? '<p class="klein">Bewertet wird 800 m über dem Ort.</p>' + t.map((o, i) => `<button type="button" data-i="${i}">${esc(o.name)}, ${esc(o.admin1 ?? '')} ${esc(o.country_code ?? '')} (${z(o.elevation)} m)</button>`).join('') : '<p>Kein Ort gefunden.</p>';
-    $('treffer').onclick = x => { const o = t[x.target.dataset.i]; if (o) { $('treffer').innerHTML = ''; $('ort').value = ''; neuerOrt(o.name, o.latitude, o.longitude, (o.elevation ?? 1000)+800); } };
-  } catch { $('treffer').innerHTML = '<p>Die Ortssuche ist gerade nicht erreichbar.</p>'; }
-});
+    const d = await json(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lang=de&limit=8&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}&zoom=7`, 10000);
+    t = d.features.filter(f => f.properties.name).map(f => { const p = f.properties; return {name:p.name, art:p.osm_value, wo:[p.city ?? p.county, p.state, p.countrycode], lat:f.geometry.coordinates[1], lon:f.geometry.coordinates[0]}; });
+  } catch {
+    try { const d = await json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=de`, 10000);
+      t = (d.results ?? []).map(o => ({name:o.name, art:/^PPL/.test(o.feature_code) ? 'village' : o.feature_code === 'MT' || o.feature_code === 'PK' ? 'peak' : '', wo:[o.admin2, o.admin1, o.country_code], lat:o.latitude, lon:o.longitude}));
+    } catch { if (nr === suchNr) $('treffer').innerHTML = '<p>Die Suche ist gerade nicht erreichbar.</p>'; return; }
+  }
+  if (nr !== suchNr) return;
+  // gleiche Namen am selben Ort nur einmal zeigen
+  funde = t.filter((o, i) => !t.slice(0, i).some(x => x.name === o.name && entfernung(x, o) < 2));
+  $('treffer').innerHTML = funde.length ? funde.map((o, i) => `<button type="button" data-i="${i}">${esc(o.name)}<small>${esc([ART[o.art], ...o.wo].filter((x, k, a) => x && x !== o.name && a.indexOf(x) === k).join(', '))}</small></button>`).join('') : '<p>Nichts gefunden.</p>';
+}
+function sucheZu() { suchNr++; clearTimeout(suchUhr); $('treffer').innerHTML = ''; }
+async function setzePin(o) {
+  sucheZu(); $('ort').value = o.name; $('ort').blur(); pin?.remove();
+  if ($('detail').open) $('detail').close();
+  const info = document.createElement('div'); info.className = 'pin-info';
+  const m = pin = L.marker([o.lat, o.lon], {alt:o.name, zIndexOffset:200000, icon:L.divIcon({className:'pin', iconSize:[34,46], iconAnchor:[17,45], popupAnchor:[0,-42],
+    html:'<svg viewBox="0 0 34 46" width="34" height="46"><path d="M17 45C13 34 2 28 2 17a15 15 0 0 1 30 0c0 11-11 17-15 28Z" fill="#d6127e" stroke="#fff" stroke-width="2"/><circle cx="17" cy="17" r="5.5" fill="#fff"/></svg>'})}).addTo(karte).bindPopup(info, {autoPan:false, maxWidth:240});
+  info.innerHTML = `<b>${esc(o.name)}</b><button type="button" data-pin-weg>Pin entfernen</button>`;
+  info.onclick = e => {
+    if (e.target.closest('[data-pin-weg]')) { m.remove(); if (pin === m) pin = null; $('ort').value = ''; }
+    const b = e.target.closest('[data-bewerten]'); if (b) { b.disabled = true; m.closePopup(); neuerOrt(o.name, o.lat, o.lon, +b.dataset.bewerten); }
+  };
+  karte.setView([o.lat, o.lon], 12, {animate:false}); m.openPopup();
+  try {
+    const h = (await json(`https://api.open-meteo.com/v1/elevation?latitude=${o.lat.toFixed(4)}&longitude=${o.lon.toFixed(4)}`)).elevation[0], ort = SIEDLUNG.includes(o.art), ziel = Math.round((ort ? h+800 : h)/50)*50;
+    info.innerHTML = `<b>${esc(o.name)}</b><p>${ART[o.art] ? ART[o.art] + ', r' : 'R'}und ${z(Math.round(h/10)*10)} m</p><button type="button" data-bewerten="${ziel}">Auf ${z(ziel)} m bewerten</button><button type="button" data-pin-weg>Pin entfernen</button>`;
+    m.getPopup()?.update();
+  } catch {}
+}
+$('ort').addEventListener('input', () => { clearTimeout(suchUhr); const q = $('ort').value.trim(); if (q.length < 3) { sucheZu(); return; } suchUhr = setTimeout(() => suche(q), 400); });
+$('suche').addEventListener('submit', async e => { e.preventDefault(); clearTimeout(suchUhr); const q = $('ort').value.trim(); if (!q) return; if (!$('treffer').querySelector('button')) await suche(q); else if (funde[0]) setzePin(funde[0]); });
+$('treffer').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) setzePin(funde[b.dataset.i]); });
+document.addEventListener('click', e => { if (!e.target.closest('#suche')) sucheZu(); });
+$('suche').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); sucheZu(); } });
 
 // ---------- Bedienung ----------
 function alles() { zeigeTage(); rechne(); zeigeListe(); zeigeFarbe(); zeigeFlaechen(); zeigeEigene(); $('start').textContent = ein.start.name; }

@@ -22,7 +22,7 @@
   </header>
   <div id="kartenteil">
     <div id="karte" aria-label="Karte der Regionen"></div>
-    <div id="ansichten"><label>Karte zeigt<select id="ansicht"></select></label><label id="hoehe-feld">In Höhe<select id="hoehe"><option value="1000">1.000 m</option><option value="2000">2.000 m</option><option value="3000">3.000 m</option></select></label><div id="legende"></div></div>
+    <div id="ansichten"><form id="suche" role="search"><input id="ort" type="search" placeholder="Ort oder Gipfel suchen" aria-label="Ort oder Gipfel suchen" autocomplete="off" enterkeyhint="search"><div id="treffer"></div></form><label>Karte zeigt<select id="ansicht"></select></label><label id="hoehe-feld">In Höhe<select id="hoehe"><option value="1000">1.000 m</option><option value="2000">2.000 m</option><option value="3000">3.000 m</option></select></label><div id="legende"></div></div>
   </div>
   <section id="liste-teil">
     <p id="lage" role="status">Lade Wetterdaten …</p>
@@ -40,13 +40,12 @@
       <p class="klein">Wie wichtig ist dir was?</p>
       <div id="regler"></div>
       <button id="zurueck" type="button">Gewichtung zurücksetzen</button>
-      <form id="suche"><label>Eigenen Ort hinzufügen<input id="ort" type="search" placeholder="z. B. Engelberg" autocomplete="off"></label><button>Suchen</button></form>
-      <div id="treffer"></div><div id="eigene"></div>
-      <p class="klein">Du kannst auch lange auf die Karte drücken, um einen Punkt zu bewerten. Alles bleibt nur auf diesem Gerät gespeichert.</p>
+      <div id="eigene"></div>
+      <p class="klein">Eigene Orte fügst du über die Suche auf der Karte hinzu oder indem du lange auf die Karte drückst. Alles bleibt nur auf diesem Gerät gespeichert.</p>
     </details>
     <footer>
       <p>Die Punktzahl bewertet Schnee und Wetter, nicht die Lawinengefahr. Lies vor jeder Tour den amtlichen Lagebericht. Ob der Schnee am Zielhang gut ist, hängt zusätzlich von Exposition und Sonne ab.</p>
-      <p>Daten: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), <a href="https://www.slf.ch">WSL-Institut für Schnee- und Lawinenforschung SLF</a>, <a href="https://lawinen.report">Lawinenwarndienst Tirol und Lawinen.report</a>, <a href="https://www.avalanches.org">EAWS</a>. Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, SRTM, © <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA).</p>
+      <p>Daten: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), <a href="https://www.slf.ch">WSL-Institut für Schnee- und Lawinenforschung SLF</a>, <a href="https://lawinen.report">Lawinenwarndienst Tirol und Lawinen.report</a>, <a href="https://www.avalanches.org">EAWS</a>. Suche: <a href="https://photon.komoot.io">Photon von komoot</a>. Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende, SRTM, © <a href="https://opentopomap.org">OpenTopoMap</a> (CC BY-SA).</p>
       <p id="stand"></p>
     </footer>
   </section>
