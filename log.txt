@@ -1,0 +1,175 @@
+Schweizer Stationen: 127 mit 72 h: 48
+schweiz.json 18015
+lawinenregionen.json 2002736
+raster.json 655339 2026-12-30T10:51:50.098348+00:00
+[ 'completed success 3023e70', 'completed success c765031' ]
+Set up job: success | Run actions/checkout@v4: success | Run node scripts/test.mjs: success | Run python3 scripts/daten.py: success | Run python3 scripts/raster.py: success | Run actions/upload-pages-artifact@v3: success | Run actions/deploy-pages@v4: success | Post Run actions/checkout@v4: success | Complete job: success
+[{"path":".github","blob_href":"https://github.com/thilorek/skitouren-radar/blob/3023e709bcf75d31ee5870be3e191ad7c156db3a/.github","start_line":4,"start_column":null,"end_line":4,"end_column":null,"annotation_level":"warning","title":"","message":"Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/deploy-pages@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/","raw_details":""}]
+Pages {"url":"https://api.github.com/repos/thilorek/skitouren-radar/pages","status":null,"cname":null,"custom_404":false,"html_url":"https://thilorek.github.io/skitouren-radar/","build_type":"workflow","source":{"branch":"main","path":"/"},"public":true,"protected_domain_state":null,"pending_domain_unverified_at":null,"https_enforced":true}
+Live skitouren-radar 200 neu: true
+Live-Daten 200 127
+handy Mittwoch, 30. Dezember: nirgends richtig gut, am ehesten noch Bregenzerwald. | Stand 30.12., 11:17 Uhr. | breit: 0
+45 / Tuxer Alpen / mäßig, bewertet auf 2.200 m, 108 km Luftlinie ab München / ✕ / 3 / Lawinenstufe 3 (oben 3, unten 2). Lagebericht öffnen / Auf der Karte zeigen / Warum 45 Punkte? / Neuschnee / 4 cm in 4 Tagen / Kalt geblieben / höchstens 0 °C / Wenig Wind davor / Ø 26, Böen um 78 km/h / Wenig Wind am Tag / Ø 21, Böen bis 42 km/h / Sonne und Sicht / 6,5 h Sonne, Sicht über 20 km / Kälte und Wind davor zählen ab Sonntag, 13 Uhr. Seitdem fiel der Neuschnee, der jetzt oben liegt. / Neuschnee vor der Tour / 13 cm / Sa / 0 cm / So / 3 cm / Mo / 0 cm / Di / 0 cm / Mi / Jeweils 24 Stunden bis 8 Uhr früh. Blau zählt mit. / Summe	1 Tag	2 Tage	3 Tage	4 Tage	5 Tage / cm	0	0	4	4	17 / Mittwoch, 30. Dezember / Uhr	°C	Wind km/h	Böen km/h	Wolken %	Sicht km	0-Grad-Grenze / 8	-3	17	29	0	17	2.180 m / 10	-2	22	39	76	18	2.450 m / 12	-1	23	41	51	30	2.510 m / 14	0	20	40	48	85	2.480 m / 16	0	21	43	100	46	2.670 m / Temperatur nach Höhe / Höhe	1.000 m	2.000 m	3.000 m / Wärmster Wert, seit der Neuschnee fiel	9°	3°	-4° / Mittel am Tourentag	9°	3°	-3° / Gemessen an Stationen / Station	Schnee cm	24 h	72 h	°C	Böen km/h / Wattener Lizum / 1.970 m	93	-4	-8	4	– / Lizumer Boden / 2.040 m	88	-4	-9	3	12 / Tarntalerboden / 2.544 m	126	-2	-10	-1	25 / Mölsjoch / 2.270 m	132	-3	-11	1	23 / Änderung der Schneehöhe. Schnee setzt sich, deshalb fällt sie kleiner aus als der gefallene Neuschnee. Das Modell rechnet für die letzten 72 Stunden mit 4 cm.
+36 / Oberengadin und Julier / lohnt kaum, bewertet auf 2.500 m, 230 km Luftlinie ab München / ✕ / 3 / Lawinenstufe 3. Lagebericht öffnen / Auf der Karte zeigen / Warum 36 Punkte? / Neuschnee / 1 cm in 4 Tagen / Kalt geblieben / höchstens 0 °C / Wenig Wind davor / Ø 19, Böen um 45 km/h / Wenig Wind am Tag / Ø 23, Böen bis 48 km/h / Sonne und Sicht / 4,5 h Sonne, Sicht über 20 km / Kälte und Wind davor zählen ab Samstag, 8 Uhr. Es gab kaum Neuschnee, deshalb zählt der ganze gewählte Zeitraum. / Neuschnee vor der Tour / 3 cm / Sa / 0 cm / So / 1 cm / Mo / 0 cm / Di / 0 cm / Mi / Jeweils 24 Stunden bis 8 Uhr früh. Blau zählt mit. / Summe	1 Tag	2 Tage	3 Tage	4 Tage	5 Tage / cm	0	0	1	1	5 / Mittwoch, 30. Dezember / Uhr	°C	Wind km/h	Böen km/h	Wolken %	Sicht km	0-Grad-Grenze / 8	-3	16	28	65	83	2.270 m / 10	-3	17	30	73	82	2.260 m / 12	-4	26	41	98	80	2.210 m / 14	-3	28	45	100	6	2.270 m / 16	-4	34	55	100	2,9	2.190 m / Temperatur nach Höhe / Höhe	1.000 m	2.000 m	3.000 m / Wärmster Wert, seit der Neuschnee fiel	16°	9°	3° / Mittel am Tourentag	9°	3°	-3° / Gemessen an Stationen / Station	Schnee cm	24 h	72 h	°C	Böen km/h / Tscheppa / 2.730 m	93	+1	-5	0	– / Vairana / 2.426 m	63	+2	-7	-1	17 / Materdell / 2.300 m	68	-1	-8	-4	37 / Valetta / 2.512 m	68	-1	-4	-5	24 / Änderung der Schneehöhe. Schnee setzt sich, deshalb fällt sie kleiner aus als der gefallene Neuschnee. Das Modell rechnet für die letzten 72 Stunden mit 1 cm.
+28 / Mangfallgebirge / lohnt kaum, bewertet auf 1.600 m, 60 km Luftlinie ab München / ✕ / 1 / Lawinenstufe 1. Lagebericht öffnen / Auf der Karte zeigen / Warum 28 Punkte? / Neuschnee / 3 cm in 4 Tagen / Kalt geblieben / höchstens 1 °C / Wenig Wind davor / Ø 31, Böen um 81 km/h / Wenig Wind am Tag / Ø 18, Böen bis 35 km/h / Sonne und Sicht / 6,1 h Sonne, Sicht über 20 km / Kälte und Wind davor zählen ab Sonntag, 12 Uhr. Seitdem fiel der Neuschnee, der jetzt oben liegt. / Nur etwa 24 cm Schnee insgesamt (Modell). Das senkt die Punktzahl. / Neuschnee vor der Tour / 14 cm / Sa / 0 cm / So / 3 cm / Mo / 0 cm / Di / 0 cm / Mi / Jeweils 24 Stunden bis 8 Uhr früh. Blau zählt mit. / Summe	1 Tag	2 Tage	3 Tage	4 Tage	5 Tage / cm	0	0	3	3	17 / Mittwoch, 30. Dezember / Uhr	°C	Wind km/h	Böen km/h	Wolken %	Sicht km	0-Grad-Grenze / 8	-1	16	29	68	0,4	2.190 m / 10	0	18	33	66	1,9	2.310 m / 12	2	20	35	10	28	2.400 m / 14	4	19	35	37	66	2.510 m / 16	4	14	27	99	59	2.590 m / Temperatur nach Höhe / Höhe	1.000 m	2.000 m	3.000 m / Wärmster Wert, seit der Neuschnee fiel	5°	-1°	-4° / Mittel am Tourentag	6°	1°	-4° / Gemessen an Stationen / Station	Schnee cm	24 h	72 h	°C	Böen km/h / Ackernalm / 1.324 m	42	0	-1	1	– / Änderung der Schneehöhe. Schnee setzt sich, deshalb fällt sie kleiner aus als der gefallene Neuschnee. Das Modell rechnet für die letzten 72 Stunden mit 3 cm.
+ohne Stufe: 0
+rechner Mittwoch, 30. Dezember: nirgends richtig gut, am ehesten noch Bregenzerwald. | Stand 30.12., 11:17 Uhr. | breit: 0
+Für Bregenzerwald spricht im Vergleich vor allem die Kälte seit dem Neuschnee.
+
+Bregenzerwald 53 Punkte, 157 km
+
+In den 4 Tagen vor der Tour kommen 4 cm Neuschnee zusammen, einer der höchsten Werte in der Liste. Am meisten fällt bis Montag früh. Seitdem bleibt es auf 1.800 m durchgehend bei höchstens 0 °C, schattige Hänge dürften pulvrig geblieben sein. Böen um 49 km/h können den Schnee an Kämmen verfrachtet haben. Am Mittwoch sind 6 Stunden Sonne vorhergesagt, Sicht über 20 km, dazu 23 km/h Wind mit Böen bis 42. Lawinenstufe 2.
+
+Totes Gebirge 52 Punkte, 188 km
+
+In den 4 Tagen vor der Tour kommen 7 cm Neuschnee zusammen, mehr als in jeder anderen Region der Liste. Am meisten fällt bis Dienstag früh. Seitdem bleibt es auf 1.800 m durchgehend bei höchstens -2 °C, schattige Hänge dürften pulvrig geblieben sein. Dagegen spricht der Wind: Böen um 73 km/h dürften den Schnee oben verblasen haben, geschützte Lagen sind besser. Am Mittwoch sind 6 Stunden Sonne vorhergesagt, Sicht über 20 km, dazu 14 km/h Wind mit Böen bis 38. Lawinenstufe 2.
+
+Silvretta 50 Punkte, 175 km
+
+In den 4 Tagen vor der Tour kommen 4 cm Neuschnee zusammen. Am meisten fällt bis Montag früh. Seitdem bleibt es auf 2.500 m durchgehend bei höchstens -1 °C, schattige Hänge dürften pulvrig geblieben sein. Böen um 44 km/h können den Schnee an Kämmen verfrachtet haben. Am Mittwoch sind 5 Stunden Sonne vorhergesagt, Sicht über 20 km, dazu 28 km/h Wind mit Böen bis 40. Lawinenstufe 2.
+53 | Bregenzerwald | 4 cm neu, Wind 23, Böen 42 km/h, sonnig | 2
+52 | Totes Gebirge | 7 cm neu, Wind 14, Böen 38 km/h, sonnig | 2
+50 | Silvretta | 4 cm neu, Wind 28, Böen 40 km/h, sonnig | 2
+49 | Rieserferner | 3 cm neu, Wind 19, Böen 30 km/h, sonnig | 2
+47 | Östliche Stubaier Alpen | 3 cm neu, Wind 15, Böen 34 km/h, sonnig | 3
+47 | Berner Oberland | 4 cm neu, Wind 12, Böen 26 km/h, kaum Sonne | 2
+46 | Rauris und Gastein | 4 cm neu, Wind 15, Böen 42 km/h, sonnig | 2
+45 | Tuxer Alpen | 4 cm neu, Wind 21, Böen 42 km/h, sonnig | 3
+45 | Kitzbüheler Alpen | 3 cm neu, Wind 17, Böen 27 km/h, sonnig | 3
+44 | Sella und Puez | 2 cm neu, Wind 22, Böen 34 km/h, sonnig | 2
+43 | Schladminger Tauern | 3 cm neu, Wind 14, Böen 17 km/h, sonnig | 2
+42 | Karwendel | 4 cm neu, Wind 22, Böen 64 km/h, sonnig | 2
+42 | Gesäuse | 4 cm neu, Wind 15, Böen 45 km/h, sonnig | 2
+41 | Rofan | 3 cm neu, Wind 22, Böen 30 km/h, sonnig | 1
+41 | Zillertaler Alpen | 3 cm neu, Wind 19, Böen 37 km/h, sonnig | 2
+40 | Wetterstein | 5 cm neu, Wind 25, Böen 36 km/h, sonnig | 2
+40 | Ortlergruppe | 2 cm neu, Wind 15, Böen 25 km/h, sonnig | 2
+40 | Livigno | 1 cm neu, Wind 16, Böen 24 km/h, sonnig | 3
+39 | Ötztaler Alpen | 2 cm neu, Wind 19, Böen 36 km/h, sonnig | 3
+39 | Davos | 3 cm neu, Wind 24, Böen 29 km/h, sonnig | 2
+39 | Avers | 1 cm neu, Wind 17, Böen 20 km/h, sonnig | 2
+38 | Sellrain und Kühtai | 3 cm neu, Wind 29, Böen 66 km/h, sonnig | 3
+38 | Karnischer Hauptkamm | 3 cm neu, Wind 17, Böen 29 km/h, sonnig | 2
+38 | Radstädter Tauern | 2 cm neu, Wind 14, Böen 30 km/h, sonnig | 2
+37 | Arolla | 2 cm neu, Wind 17, Böen 31 km/h, sonnig | 2
+37 | Langtaufers | 2 cm neu, Wind 11, Böen 19 km/h, sonnig | 2
+36 | Oberengadin und Julier | 1 cm neu, Wind 23, Böen 48 km/h, teils sonnig | 3
+35 | Arlberg und Lechtal | 2 cm neu, Wind 25, Böen 45 km/h, sonnig | 2
+35 | Villgratner Berge | 2 cm neu, Wind 24, Böen 53 km/h, sonnig | 2
+35 | Ridnaun und Pflersch | 2 cm neu, Wind 15, Böen 25 km/h, sonnig | 2
+33 | Ammergauer Alpen | 3 cm neu, Wind 20, Böen 49 km/h, sonnig | 1
+33 | Pragser und Sextner Dolomiten | 1 cm neu, Wind 17, Böen 30 km/h, sonnig | 2
+32 | Allgäuer Alpen | 2 cm neu, Wind 20, Böen 33 km/h, sonnig | 2
+32 | Prättigau | 2 cm neu, Wind 21, Böen 48 km/h, sonnig | 2
+32 | Julische Alpen | 3 cm neu, Wind 20, Böen 45 km/h, sonnig | 2
+31 | Nockberge | 1 cm neu, Wind 19, Böen 54 km/h, sonnig | 2
+31 | Sarntaler Alpen | 2 cm neu, Wind 15, Böen 19 km/h, sonnig | 2
+29 | Glarner Alpen | 2 cm neu, Wind 14, Böen 32 km/h, teils sonnig | 2
+28 | Mangfallgebirge | 3 cm neu, Wind 18, Böen 35 km/h, sonnig | 1
+27 | Chiemgauer Alpen | 4 cm neu, Wind 21, Böen 41 km/h, sonnig | 1
+27 | Berchtesgadener Alpen | 3 cm neu, Wind 19, Böen 45 km/h, sonnig | 2
+27 | Gotthard und Andermatt | 2 cm neu, Wind 25, Böen 58 km/h, sonnig | 2
+26 | Dachstein | 3 cm neu, Wind 26, Böen 54 km/h, sonnig | 2
+26 | Simplon | 1 cm neu, Wind 16, Böen 32 km/h, sonnig | 2
+25 | Rätikon | 2 cm neu, Wind 28, Böen 82 km/h, sonnig | 2
+24 | Gran Paradiso | 0 cm neu, Wind 12, Böen 25 km/h, sonnig | 1
+23 | Tennengebirge | 1 cm neu, Wind 14, Böen 39 km/h, sonnig | 2
+21 | Adamello-Presanella | 1 cm neu, Wind 26, Böen 45 km/h, sonnig | 3
+21 | Chamonix | 3 cm neu, Wind 36, Böen 77 km/h, teils sonnig | 2
+15 | Queyras | 0 cm neu, Wind 20, Böen 36 km/h, sonnig | 2
+14 | Großglockner und Kals | 2 cm neu, Wind 18, Böen 20 km/h, sonnig | 2
+schnee 05153050100cm in 4 Tagen vor der Tour 4 7 4 3 3 4 4 4
+windTag 0815223040506580km/h, 8 bis 16 Uhr. Kreis: Mittel und stärkste Böe auf Höhe der Region. Fläche: Mittel auf 2.000 m 23/42 14/38 28/40 19/30 15/34 12/26 15/42 21/42
+windVor 0815223040506580km/h, seit der Neuschnee fiel. Kreis: Mittel und Böen auf Höhe der Region. Fläche: Mittel auf 2.000 m 22/49 34/73 25/44 24/49 22/60 15/26 22/61 26/78
+waerme -30-15-5315°C in 2.000 m, seit der Neuschnee fiel 1° -1° 3° 3° 3° 5° 2° 3°
+temp -30-15-5315°C in 2.000 m, Mittel 8 bis 16 Uhr 3° 1° 4° 1° 3° 5° 3° 3°
+sonne 02468Stunden, 8 bis 16 Uhr 6 6 5 7 7 2 7 7
+sicht 0381530km, mittlerer Wert am Tourentag 79 40 22 89 87 14 3 26
+hs 03080160250400cm gesamt. Kreise: gemessen oder Modell 57 94 85 155 75 65 150 110
+1000 9° 6° 10° 7° 9° 12° 9° 9°
+3000 -4° -5° -3° -4° -3° -2° -3° -3°
+Fenster 1 41
+Kitzbüheler Alpen
+0 cm neu, Wind 17, Böen 27 km/h, sonnig
+3
+Fenster 2 51
+Totes Gebirge
+7 cm neu, Wind 14, Böen 38 km/h, sonnig
+2
+Fenster 3 53
+Bregenzerwald
+4 cm neu, Wind 23, Böen 42 km/h, sonnig
+2
+Fenster 4 53
+Bregenzerwald
+4 cm neu, Wind 23, Böen 42 km/h, sonnig
+2
+Fenster 5 79
+Kitzbüheler Alpen
+21 cm neu, Wind 17, Böen 27 km/h, sonnig
+3
+Suche Hirschberg → Hirschberg | Gipfel, Seeshaupt, Bayern, DE ; Hirschberg | Gipfel, Kreuth, Bayern, DE ; Hirschberg | Gipfel, Schlehdorf, Bayern, DE ; Hirschberg | Gipfel, Ohlstadt, Bayern, DE ; Hirschberg | Gipfel, Bad Hindelang, Bayern, DE
+Pin: Hirschberg | Gipfel, rund 690 m (Modell, Gipfel oft höher) | Auf 700 m bewerten | Pin entfernen
+Suche Rotwand → Rotwand | Gipfel, Bayrischzell, Bayern, DE ; Rotwand | Gipfel, Pinswang, Tirol, AT ; Rotwand | Gipfel, Pfafflar, Tirol, AT ; Rotwand | Gipfel, Elbigenalp, Tirol, AT ; Rotwand | Gipfel, Ahrntal, Trentino-Südtirol, IT
+Pin: Rotwand | Gipfel, rund 1.800 m (Modell, Gipfel oft höher) | Auf 1.800 m bewerten | Pin entfernen
+Suche Großvenediger → Großvenediger | Gipfel, Neukirchen am Großvenediger, Salzburg, AT ; Neukirchen am Großvenediger | Ort, Bezirk Zell am See, Salzburg, AT ; Prägraten am Großvenediger | Bezirk Lienz, Tirol, AT ; Café Kletterpark Großvenediger | Prägraten am Großvenediger, Tirol, AT ; Waldseilpark Großvenediger | Prägraten am Großvenediger, Tirol, AT
+Pin: Großvenediger | Gipfel, rund 3.550 m (Modell, Gipfel oft höher) | Auf 3.550 m bewerten | Pin entfernen
+Suche Lamsenjochhütte → Lamsenjochhütte | Hütte, Vomp, Tirol, AT ; 1. Blick Lamsenjochhütte | Vomp, Tirol, AT
+Pin: Lamsenjochhütte | Hütte, rund 1.940 m | Auf 1.950 m bewerten | Pin entfernen
+Suche Schneibstein → Schneibstein | Gipfel, Golling an der Salzach, Salzburg, AT ; Schneibsteinhaus | Hütte, Schönau am Königssee, Bayern, DE ; Schneibstein-Ostgipfel | Gipfel, Golling an der Salzach, Salzburg, AT ; Schneibstein-Ostgrat | Grat, Golling an der Salzach, Salzburg, AT ; Schreistein | Gipfel, Rottach-Egern, Bayern, DE
+Pin: Schneibstein | Gipfel, rund 2.240 m (Modell, Gipfel oft höher) | Auf 2.250 m bewerten | Pin entfernen
+Suche Kelchsau → Kelchsau | Ort, Hopfgarten im Brixental, Tirol, AT ; Kelchsau | Tal, Hopfgarten im Brixental, Tirol, AT ; Kelchsauer Ache | Hopfgarten im Brixental, Tirol, AT
+Pin: Kelchsau | Ort, rund 810 m | Auf 1.600 m bewerten | Pin entfernen
+Eigener Ort: Kelchsau
+dunkel Mittwoch, 30. Dezember: nirgends richtig gut, am ehesten noch Bregenzerwald. | Stand 30.12., 11:18 Uhr. | breit: 0
+allgaeu 1900 Gelände 1242 AT-08-02,AT-08-02
+ammergau 1650 Gelände 1352 DE-BY-20
+wetterstein 1900 Gelände 1458 DE-BY-30
+mangfall 1600 Gelände 1704 DE-BY-42,DE-BY-40
+chiemgau 1550 Gelände 1417 DE-BY-51,DE-BY-50
+berchtesgaden 1900 Gelände 1872 DE-BY-60
+bregenzerwald 1800 Gelände 1320 AT-08-01,AT-08-01
+raetikon 2000 Gelände 1853 AT-08-05-01,AT-08-05,AT-08-05-01
+silvretta 2500 Gelände 2451 AT-07-12
+arlberg 2200 Gelände 1766 AT-07-07
+oetztal 2700 Gelände 2030 AT-07-21
+sellrain 2300 Gelände 1997 AT-07-14-03,AT-07-14
+stubai 2200 Gelände 1865 AT-07-22
+karwendel 1900 Gelände 1849 AT-07-04-01,AT-07-04
+rofan 1850 Gelände 2030 AT-07-05
+tux 2200 Gelände 2131 AT-07-15
+zillertal 2300 Gelände 2550 AT-07-23,AT-07-23-02
+kitzbuehel 1850 Gelände 1482 AT-07-17-01,AT-07-17
+glockner 2500 Gelände 2634 AT-07-26,AT-07-26-01
+rauris 2100 Gelände 1570 AT-05-05
+villgraten 2300 Gelände 2280 AT-07-27
+karnisch 2100 Gelände 1788 AT-07-29,AT-07-29-01
+tennengebirge 1800 Gelände 2020 AT-05-16
+dachstein 2000 Gelände 1982 AT-06-01
+obertauern 2000 Gelände 1694 AT-05-04
+schladming 2000 Gelände 1767 AT-06-04-01,AT-06-04
+totesgebirge 1800 Gelände 1648 AT-06-02
+gesaeuse 1700 Gelände 1567 AT-06-03
+nockberge 2000 Gelände 1958 AT-02-04-01,AT-02-04-01,AT-02-04
+praettigau 2100 Gelände 1503 CH-5111
+davos 2300 Gelände 2505 CH-5123
+engadin 2500 Gelände 2795 CH-7114
+avers 2400 Gelände 1924 CH-5233
+glarus 2000 Gelände 1069 CH-3112
+gotthard 2300 Gelände 1761 CH-2223
+kandersteg 2200 Gelände 2581 CH-1232
+simplon 2300 Gelände 2008 CH-4231
+arolla 2600 Gelände 2003 CH-4123
+langtaufers 2400 Gelände 2408 IT-32-BZ-02,IT-32-BZ-02-01
+ortler 2600 Gelände 2261 IT-32-BZ-14
+ridnaun 2200 Gelände 2224 IT-32-BZ-04,IT-32-BZ-04-01
+sarntal 2200 Gelände 2088 IT-32-BZ-08,IT-32-BZ-08-02
+rein 2400 Gelände 2374 IT-32-BZ-12
+dolomiten-ost 2200 Gelände 1753 IT-32-BZ-19
+dolomiten-west 2300 Gelände 2148 IT-32-BZ-18,IT-32-BZ-18-02
+livigno 2400 Gelände 1874 IT-25-SO-LI,IT-25-SO-03,IT-25-SO-03,IT-25-SO-03,IT-MeteoMont-04-1
+presanella 2300 Gelände 2999 IT-32-TN-01
+paradiso 2600 Gelände 2138 IT-23-AO-13,IT-23-AO-13,IT-MeteoMont-VA-1
+julisch 1800 Gelände 1835 SI-7
+chamonix 2300 Gelände 1636 FR-03,FR-03
+queyras 2300 Gelände 2558 FR-17,FR-17
